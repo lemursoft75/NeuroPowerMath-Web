@@ -323,7 +323,7 @@ await prueba("festejo al tener resultado y botón Salir", async () => {
   await pagina.setViewportSize({ width: 1280, height: 900 });
 });
 
-await prueba("la página se muestra aunque la CDN externa no responda (datos móviles lentos)", async () => {
+await prueba("la app (motor y gráficas incluidos) funciona aunque la CDN externa no responda", async () => {
   const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(() => { localStorage.setItem("npm-intro", "no"); localStorage.setItem("npm-musica", "no"); });
   await ctx.route("https://cdn.jsdelivr.net/**", () => {});   // nunca responde
@@ -333,6 +333,13 @@ await prueba("la página se muestra aunque la CDN externa no responda (datos mó
   await p.locator("#campo-expr").waitFor({ state: "visible", timeout: 5000 });
   const fondo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   espera(fondo !== "rgba(0, 0, 0, 0)" && fondo !== "rgb(255, 255, 255)", `la página se ve en blanco (${fondo})`);
+  // Python, SymPy y Plotly se sirven desde el propio sitio: el motor debe quedar listo
+  await p.locator('#estado-motor[data-estado="listo"]').waitFor({ timeout: 120000 });
+  await p.goto(`${BASE}#/graficar`);
+  await p.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  await p.fill("#campo-expr", "sen(x)");
+  await p.click("#boton-calcular");
+  await p.locator("#resultado .grafica .main-svg").first().waitFor({ timeout: 30000 });
   await ctx.close();
 });
 

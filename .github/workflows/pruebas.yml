@@ -20,7 +20,7 @@ jobs:
       - run: python -m pytest -q
 
   navegador:
-    name: Aplicación en Chromium (Pyodide real desde la CDN)
+    name: Aplicación en Chromium (Pyodide real servido desde el sitio)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

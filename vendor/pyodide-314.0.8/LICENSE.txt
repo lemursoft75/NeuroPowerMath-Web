@@ -1,0 +1,5 @@
+Pyodide 314.0.8 (https://pyodide.org) — Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/).
+Archivos sin modificar del paquete npm "pyodide@314.0.8" y de su distribución oficial:
+pyodide.mjs, pyodide.asm.mjs, pyodide.asm.wasm, python_stdlib.zip, pyodide-lock.json.
+CPython: licencia PSF. SymPy 1.14.0: BSD-3-Clause. mpmath 1.4.1: BSD-3-Clause.
+Las ruedas (.whl) coinciden byte a byte con las de Pyodide (sha256 de pyodide-lock.json).
