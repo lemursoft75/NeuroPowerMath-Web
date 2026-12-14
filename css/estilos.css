@@ -154,6 +154,11 @@ button.primario { background: var(--acento); border-color: var(--acento); color:
 .resultado-acciones button { font-size: 0.85rem; padding: 0.35rem 0.75rem; min-height: 2.1rem; }
 .ecuacion { margin: 0.5rem 0 1rem; padding: 0.5rem 1rem; background: var(--panel-2); border-radius: 10px;
   overflow-x: auto; font-size: 1.12rem; }
+/* Fórmulas largas: se parten en varias líneas después de +, − o = */
+.math-bloque { display: block; line-height: 2.6; }
+.math-bloque > .katex { white-space: normal; }
+.math-bloque .katex .base { margin-block: 0.25em; }
+@media (max-width: 480px) { .ecuacion { font-size: 1rem; padding: 0.5rem 0.6rem; } }
 .ecuacion figcaption { font-size: 0.8rem; color: var(--texto-suave); margin-top: 0.4rem; }
 .pasos { margin: 0.75rem 0; }
 .pasos summary { cursor: pointer; font-weight: 700; margin-bottom: 0.4rem; }
@@ -220,4 +225,6 @@ button.primario { background: var(--acento); border-color: var(--acento); color:
   body { background: #fff; color: #000; }
   .tarjeta { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
   input, select { border: none; background: none; padding: 0; min-height: 0; }
+  .ecuacion, .pasos li .math, .historial-resultado { overflow: visible; }
+  .resultado .grafica { break-inside: avoid; }
 }

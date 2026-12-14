@@ -130,6 +130,28 @@ await prueba("integral por sustitución verificada", async () => {
   await captura("integral");
 });
 
+await prueba("resultado largo se parte en varias líneas (pantalla e impresión)", async () => {
+  await pagina.setViewportSize({ width: 390, height: 844 });
+  await calcularCon("integrar", { expr: "1/(x^5+1)" });
+  const desborda = () => pagina.locator("#resultado .ecuacion").first().evaluate((e) => {
+    const k = e.querySelector(".katex");
+    return { ancho: e.clientWidth, contenido: e.scrollWidth, alto: k.getBoundingClientRect().height };
+  });
+  await captura("resultado-largo-movil");
+  // En un celular cada término va en su propia línea (alguno muy largo puede
+  // desplazarse de lado); en una hoja carta/A4 no debe salirse nada.
+  const pantalla = await desborda();
+  espera(pantalla.alto > 150, `no se partió en líneas: ${JSON.stringify(pantalla)}`);
+  await pagina.setViewportSize({ width: 720, height: 1000 });
+  await pagina.emulateMedia({ media: "print" });
+  await captura("resultado-largo-impresion");
+  const hoja = await desborda();
+  espera(hoja.contenido <= hoja.ancho + 2, `se sale al imprimir: ${JSON.stringify(hoja)}`);
+  if (process.env.CAPTURAS) await pagina.pdf({ path: join(process.env.CAPTURAS, "resultado-largo.pdf"), format: "Letter" });
+  await pagina.emulateMedia({ media: "screen" });
+  await pagina.setViewportSize({ width: 1280, height: 900 });
+});
+
 await prueba("integral impropia divergente", async () => {
   const t = await calcularCon("definida", { expr: "1/x", a: "-1", b: "1" });
   espera(t.includes("DIVERGE"), "no avisó la divergencia");

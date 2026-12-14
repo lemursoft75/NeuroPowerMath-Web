@@ -16,7 +16,7 @@ import sympy as sp
 from nucleo import calculo, ingenieria
 from nucleo.graficas import muestrear, superficie
 from nucleo.parser import ErrorEntrada, parsear, parsear_numero
-from nucleo.pasos import L, pasos_integral, reglas_derivada
+from nucleo.pasos import L, L_primitiva, pasos_integral, reglas_derivada
 
 VARIABLES = ("x", "y", "z", "t")
 
@@ -161,7 +161,7 @@ def op_integrar(datos):
         return {"titulo": "Integral indefinida", "bloques": bloques, "resultado_latex": ""}
 
     F = r["primitiva_mostrar"]
-    bloques.append(ecuacion(rf"\int {L(f)}\,d{L(var)} = {L(F)} + C"))
+    bloques.append(ecuacion(rf"\int {L(f)}\,d{L(var)} = {L_primitiva(F)} + C"))
     bloques.append(aviso_verificacion(r["verificacion"], f"al derivar el resultado se obtiene exactamente f({var})"))
     items = [paso("Técnica(s): " + ", ".join(r["tecnicas"]))]
     poli = calculo.pasos_integral_polinomio(f, var)
@@ -182,7 +182,7 @@ def op_integrar(datos):
                                      "): no existe una primitiva con funciones elementales."))
     if F != r["primitiva"]:
         bloques.append(aviso("info", "Se escribe ln|u| (con valor absoluto) para que el resultado valga también cuando u < 0."))
-    return {"titulo": "Integral indefinida", "bloques": bloques, "resultado_latex": L(F) + " + C"}
+    return {"titulo": "Integral indefinida", "bloques": bloques, "resultado_latex": L_primitiva(F) + " + C"}
 
 
 def op_definida(datos):

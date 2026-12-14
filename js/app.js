@@ -53,10 +53,40 @@ function mostrarEstado(tipo, texto) {
 // LaTeX
 // ---------------------------------------------------------------------------
 
+// KaTeX solo parte una fórmula en varias líneas en modo "en línea" (tras + − = del
+// nivel superior). Para que los resultados largos no se salgan de la pantalla ni
+// de la hoja impresa, se renderizan en ese modo pero con el tamaño del modo
+// "display": \frac, \int, \sum y \lim del nivel superior se pasan a su forma grande.
+function comoBloqueDivisible(codigo) {
+  let salida = "", nivel = 0, entornos = 0;
+  for (let i = 0; i < codigo.length; i++) {
+    const c = codigo[i];
+    if (c === "\\") {
+      const m = /^\\([a-zA-Z]+|.)/.exec(codigo.slice(i));
+      const cmd = m[1];
+      if (cmd === "begin") entornos++;
+      if (cmd === "end") entornos--;
+      const arriba = nivel === 0 && entornos === 0;  // dentro de \begin{…} se deja igual
+      if (arriba && cmd === "frac") salida += "\\dfrac";
+      else if (arriba && /^(int|iint|iiint|oint)$/.test(cmd)) salida += `{\\displaystyle\\${cmd}}`;
+      else if (arriba && /^(sum|prod|lim)$/.test(cmd)) salida += `\\${cmd}\\limits`;
+      else salida += m[0];
+      i += m[0].length - 1;
+      continue;
+    }
+    if (c === "{") nivel++;
+    else if (c === "}") nivel--;
+    salida += c;
+  }
+  return salida;
+}
+
 function latex(destino, codigo, display = true) {
   destino.classList.add("math");
+  if (display) destino.classList.add("math-bloque");
   if (window.katex) {
-    window.katex.render(codigo, destino, { displayMode: display, throwOnError: false, strict: false });
+    const fuente = display ? comoBloqueDivisible(codigo) : codigo;
+    window.katex.render(fuente, destino, { displayMode: false, throwOnError: false, strict: false });
   } else {
     destino.textContent = codigo;
   }

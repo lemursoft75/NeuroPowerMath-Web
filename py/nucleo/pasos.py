@@ -8,7 +8,14 @@ from sympy.integrals.manualintegrate import integral_steps
 
 def L(expr):
     """LaTeX con notación de libro (ln en lugar de log)."""
-    return sp.latex(expr, ln_notation=True)
+    return sp.latex(expr, ln_notation=True, inv_trig_style="full")
+
+
+def L_primitiva(expr):
+    """Como L, pero una fracción con numerador largo se escribe como coeficiente:
+    (1/20)(√5 − 1) ln(…) en lugar de una sola fracción enorme. Así la fórmula se
+    puede partir en varias líneas (en pantalla y al imprimir)."""
+    return sp.latex(expr, ln_notation=True, inv_trig_style="full", long_frac_ratio=3)
 
 
 # ---------------------------------------------------------------------------
