@@ -5,6 +5,14 @@ enlace y funciona en computadoras de laboratorio, tabletas y celulares.
 
 by **Xibalba Tech**
 
+## Abrir la app
+
+- **Enlace principal: https://neuropowermath-web.netlify.app** (funciona con Wi-Fi y con datos móviles).
+- Enlace alternativo: https://lemursoft75.github.io/NeuroPowerMath-Web/ (en algunas compañías móviles no abre
+  sin Wi-Fi).
+
+Las dos copias se actualizan solas con cada cambio en `main`.
+
 ## Qué hace
 
 | Área | Herramientas |
@@ -88,13 +96,16 @@ El flujo `.github/workflows/pages.yml` publica el sitio en GitHub Pages en cada 
 Para activarlo: **Settings → Pages → Source: GitHub Actions**. En repositorios privados, GitHub Pages requiere un
 plan de pago (GitHub Pro, Team o Enterprise); con un repositorio público es gratis.
 
-## Copia en otro servidor (Cloudflare Pages o Netlify)
+## Copia en otro servidor (Netlify o Cloudflare)
 
-Algunas redes móviles no llegan a GitHub Pages (pasa, por ejemplo, con ciertos iPhone con datos móviles).
-Para esos casos la app puede publicarse también en otro servidor, que se actualiza solo con cada cambio:
+Algunas compañías móviles no abren GitHub Pages (`github.io`) ni Cloudflare Workers (`workers.dev`) sin Wi-Fi.
+Por eso la app se publica también en **Netlify** (https://neuropowermath-web.netlify.app), que sí abre con datos
+móviles y se actualiza solo con cada cambio:
 
 - **Cloudflare Pages:** Workers & Pages → Create → Pages → Connect to Git → elige `NeuroPowerMath-Web`.
   Build command: `bash tools/construir_sitio.sh` · Build output directory: `_site`.
+- **Cloudflare Workers:** la configuración está en `wrangler.jsonc` (Build command:
+  `bash tools/construir_sitio.sh` · Deploy command: `npx wrangler deploy`).
 - **Netlify:** Add new site → Import from Git → elige `NeuroPowerMath-Web`. La configuración ya está en
   `netlify.toml`.
 
