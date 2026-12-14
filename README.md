@@ -19,7 +19,11 @@ by **Xibalba Tech**
 | Economía y finanzas | Pronóstico por regresión, interés compuesto, VPN/TIR/recuperación, amortización, punto de equilibrio, costo marginal |
 
 Además: vista previa de la fórmula mientras escribes, teclado matemático, **Copiar LaTeX**, **Copiar enlace**
-(para compartir un ejercicio con sus datos), **Imprimir / PDF**, historial local y tema claro/oscuro.
+(para compartir un ejercicio con sus datos), **Imprimir / PDF**, historial local, interfaz cyberpunk con modo
+noche/día, cinemática de bienvenida y música de fondo que se puede silenciar.
+
+Los PDF e impresiones usan una hoja aparte: fondo blanco, texto negro, sin efectos de neón y gráficas con
+colores oscuros, para que se lean bien en papel.
 
 ## Por qué es confiable
 
@@ -28,7 +32,7 @@ Además: vista previa de la fórmula mientras escribes, teclado matemático, **C
   diferenciales se comprueban con `checkodesol`. Si algo no se puede verificar, la app lo dice con un aviso.
 - **Detecta casos delicados:** integrales impropias divergentes, raíces complejas, funciones sin primitiva
   elemental (erf, Si…), límites laterales distintos.
-- **Pruebas automáticas:** 101 pruebas del núcleo con resultados de referencia y una prueba de punta a punta en
+- **Pruebas automáticas:** 121 pruebas del núcleo con resultados de referencia y una prueba de punta a punta en
   Chromium que carga Pyodide real, en cada cambio (GitHub Actions).
 - **Entrada segura:** las expresiones se validan con lista blanca; no se puede ejecutar código.
 - **Privacidad:** todo corre en el navegador del usuario. No hay servidor ni cuentas; el historial queda en el

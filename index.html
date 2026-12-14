@@ -5,18 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Neuro Power Math · Calculadora simbólica y de ingeniería</title>
   <meta name="description" content="Cálculo simbólico verificado en el navegador: derivadas, integrales, ecuaciones, ecuaciones diferenciales, gráficas y módulos de ingeniería. Sin instalar nada.">
-  <meta name="theme-color" content="#14110f">
+  <meta name="theme-color" content="#06050d">
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="css/estilos.css?v=1.1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/orbitron@5.3.1/500.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/orbitron@5.3.1/700.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/share-tech-mono@5.3.1/400.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/estilos.css?v=1.2.0">
   <script>
     // Tema guardado (antes de pintar para evitar parpadeo)
     const tema = localStorage.getItem("npm-tema");
     if (tema) document.documentElement.dataset.tema = tema;
   </script>
-  <script defer src="js/intro.js?v=1.1.0"></script>
-  <script type="module" src="js/app.js?v=1.1.0"></script>
+  <script defer src="js/intro.js?v=1.2.0"></script>
+  <script type="module" src="js/app.js?v=1.2.0"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -29,6 +32,7 @@
     <div id="estado-motor" class="estado" data-estado="cargando" role="status">
       <span class="punto" aria-hidden="true"></span><span class="estado-texto">Iniciando…</span>
     </div>
+    <button id="boton-musica" class="boton-icono" type="button" aria-pressed="false" aria-label="Música de fondo" title="Música de fondo"></button>
     <button id="boton-tema" class="boton-icono" type="button" aria-label="Cambiar tema claro/oscuro" title="Tema claro/oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </header>
 

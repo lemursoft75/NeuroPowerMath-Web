@@ -16,7 +16,7 @@ const { chromium } = require("playwright");
 const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".py": "text/plain", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
-  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/zip", ".woff2": "font/woff2" };
+  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/zip", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".mp4": "video/mp4" };
 
 const servidor = createServer(async (req, res) => {
   const ruta = join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -33,7 +33,7 @@ const BASE = `http://127.0.0.1:${servidor.address().port}/`;
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
 // La cinemática de bienvenida tiene su propia prueba; en las demás se omite
-await contexto.addInitScript(() => localStorage.setItem("npm-intro", "no"));
+await contexto.addInitScript(() => { localStorage.setItem("npm-intro", "no"); localStorage.setItem("npm-musica", "no"); });
 
 if (process.env.CDN_LOCAL) {
   const local = process.env.CDN_LOCAL;
@@ -45,6 +45,8 @@ if (process.env.CDN_LOCAL) {
       archivo = m[1].endsWith(".whl") ? join(local, "wheels", m[1]) : join(local, "pyodide", m[1]);
     } else if ((m = url.pathname.match(/^\/npm\/katex@[^/]+\/dist\/(.+)$/))) {
       archivo = join(local, "katex", m[1]);
+    } else if ((m = url.pathname.match(/^\/npm\/@fontsource\/([^@]+)@[^/]+\/(.+)$/))) {
+      archivo = join(local, "fontsource", m[1], m[2]);
     } else if (url.pathname.includes("plotly")) {
       archivo = join(local, "plotly.min.js");
     }
@@ -249,6 +251,7 @@ await prueba("cinemática de bienvenida: aparece, se puede saltar y no se repite
   const p = await ctx.newPage();
   await p.goto(BASE);
   const capa = p.locator("#intro");
+  const musica = p.locator("#boton-musica");
   await capa.waitFor({ timeout: 5000 });
   const tipo = await p.locator("#intro video source").getAttribute("type");
   espera(tipo === "video/mp4", "falta el video");
@@ -259,6 +262,15 @@ await prueba("cinemática de bienvenida: aparece, se puede saltar y no se repite
   await p.reload();
   await p.waitForTimeout(500);
   espera(await capa.count() === 0, "se volvió a mostrar en la misma sesión");
+  // Música: activada por defecto, arranca con el primer toque y se silencia con el botón
+  espera(await musica.getAttribute("aria-pressed") === "true", "la música no está activada por defecto");
+  await p.locator("main").click();
+  await p.waitForFunction(() => document.querySelector("#boton-musica").classList.contains("sonando"), null, { timeout: 5000 });
+  await musica.click();
+  espera(await musica.getAttribute("aria-pressed") === "false", "no se pudo silenciar");
+  espera(!(await musica.evaluate((b) => b.classList.contains("sonando"))), "sigue sonando");
+  await p.reload();
+  espera(await musica.getAttribute("aria-pressed") === "false", "no recordó que se silenció");
   await ctx.close();
 });
 

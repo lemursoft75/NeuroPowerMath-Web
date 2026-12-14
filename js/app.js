@@ -1,7 +1,8 @@
 // Interfaz de Neuro Power Math.
 import { GRUPOS, HERRAMIENTAS, TECLADO } from "./herramientas.js";
 import { Motor } from "./motor.js";
-import { dibujar, limpiar as limpiarGrafica } from "./graficas.js";
+import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js";
+import { iniciarMusica } from "./musica.js";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {
@@ -372,7 +373,7 @@ function mostrarResultado(r) {
     crear("div", { class: "resultado-acciones" },
       r.resultado_latex ? crear("button", { type: "button", texto: "Copiar LaTeX",
         onclick: () => copiar(r.resultado_latex, "LaTeX copiado") }) : null,
-      crear("button", { type: "button", texto: "Imprimir / PDF", onclick: () => window.print() }))));
+      crear("button", { type: "button", texto: "Imprimir / PDF", onclick: imprimir }))));
 
   for (const b of r.bloques) {
     if (b.tipo === "ecuacion") {
@@ -457,10 +458,24 @@ function mostrarAyuda() {
 // Inicio
 // ---------------------------------------------------------------------------
 
+// Impresión: las gráficas se repintan en blanco y negro legible antes de imprimir
+let imprimiendo = false;
+async function imprimir() {
+  imprimiendo = true;
+  await repintarGraficas(true);
+  window.print();
+}
+window.addEventListener("beforeprint", () => { if (!imprimiendo) repintarGraficas(true); });
+window.addEventListener("afterprint", () => { imprimiendo = false; repintarGraficas(false); });
+
+// El menú lateral se coloca justo debajo de la barra, mida lo que mida
+const barra = $(".barra");
+new ResizeObserver(() => document.documentElement.style.setProperty("--alto-barra", `${barra.offsetHeight}px`)).observe(barra);
+
 $("#boton-menu").addEventListener("click", () => document.body.classList.toggle("menu-abierto"));
 $("#boton-tema").addEventListener("click", () => {
   const raiz = document.documentElement;
-  const oscuro = raiz.dataset.tema ? raiz.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const oscuro = raiz.dataset.tema !== "claro";   // la interfaz cyberpunk arranca en modo noche
   raiz.dataset.tema = oscuro ? "claro" : "oscuro";
   localStorage.setItem("npm-tema", raiz.dataset.tema);
   if (estado.ultimo?.grafica && estado.herramienta) mostrarResultado(estado.ultimo);
@@ -472,3 +487,4 @@ document.addEventListener("keydown", (e) => {
 
 construirMenu();
 navegar();
+iniciarMusica($("#boton-musica"));

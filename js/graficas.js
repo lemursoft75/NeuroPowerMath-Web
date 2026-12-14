@@ -18,7 +18,12 @@ function cargarPlotly() {
   return cargaPlotly;
 }
 
-function colores() {
+// Paleta para imprimir/PDF: fondo blanco y trazos oscuros que se distinguen en papel
+const PALETA_IMPRESION = { texto: "#000000", suave: "#333333", rejilla: "#d9d9d9", fondo: "#ffffff",
+  series: ["#0057b8", "#c1008f", "#a66f00", "#0b7a45", "#d0560a", "#6b3fd6"] };
+
+function colores(imprimir = false) {
+  if (imprimir) return PALETA_IMPRESION;
   const css = getComputedStyle(document.documentElement);
   const v = (nombre) => css.getPropertyValue(nombre).trim();
   return {
@@ -87,14 +92,27 @@ function graficaSolido(g, c) {
   return { trazas, diseño };
 }
 
-export async function dibujar(contenedor, grafica) {
-  const Plotly = await cargarPlotly();
-  const c = colores();
-  const { trazas, diseño } =
-    grafica.tipo === "superficie" ? graficaSuperficie(grafica, c)
+function construir(grafica, c) {
+  return grafica.tipo === "superficie" ? graficaSuperficie(grafica, c)
     : grafica.tipo === "solido" ? graficaSolido(grafica, c)
     : grafica2d(grafica, c);
+}
+
+export async function dibujar(contenedor, grafica) {
+  const Plotly = await cargarPlotly();
+  const { trazas, diseño } = construir(grafica, colores());
+  contenedor._grafica = grafica;
   await Plotly.newPlot(contenedor, trazas, diseño, configuracion);
+}
+
+/** Vuelve a pintar todas las gráficas visibles con la paleta de pantalla o la de impresión. */
+export function repintarGraficas(imprimir = false) {
+  if (!window.Plotly) return Promise.resolve();
+  const c = colores(imprimir);
+  return Promise.all([...document.querySelectorAll(".grafica")].filter((d) => d._grafica).map((d) => {
+    const { trazas, diseño } = construir(d._grafica, c);
+    return window.Plotly.react(d, trazas, diseño, configuracion);
+  }));
 }
 
 export function limpiar(contenedor) {

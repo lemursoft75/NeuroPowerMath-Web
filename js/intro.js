@@ -32,6 +32,8 @@
     if (cerrada) return;
     cerrada = true;
     sessionStorage.setItem(CLAVE_SESION, "1");
+    // Aviso síncrono: si se cerró con un toque, la música puede empezar dentro de ese gesto
+    window.dispatchEvent(new Event("npm-intro-cerrada"));
     if (nunca.checked) localStorage.setItem(CLAVE_NUNCA, "no");
     document.removeEventListener("keydown", teclas);
     capa.classList.add("saliendo");
