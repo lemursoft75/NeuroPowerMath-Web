@@ -66,3 +66,31 @@ def test_limites_exactos():
     assert parsear_numero("oo") == sp.oo
     with pytest.raises(ErrorEntrada):
         parsear_numero("x + 1")
+
+
+# --- Mensajes de error claros (sin jerga de Python) ---------------------------
+
+@pytest.mark.parametrize("texto, pista", [
+    ("1/^(5)+1", "Falta la base de la potencia"),
+    ("^2", "Falta la base de la potencia"),
+    ("1/(^5)", "Falta la base de la potencia"),
+    ("x^2+", "termina en '+'"),
+    ("(x+1", "Falta cerrar un paréntesis"),
+    ("x+1)", "Sobra un paréntesis"),
+    ("sin()", "paréntesis vacíos"),
+    ("2*/x", "dos operadores seguidos"),
+    ("/x", "no puede empezar con '/'"),
+    ("3..2", "Número mal escrito"),
+    ("1.2.3", "Número mal escrito"),
+])
+def test_errores_explicados(texto, pista):
+    with pytest.raises(ErrorEntrada) as e:
+        parsear(texto)
+    mensaje = str(e.value)
+    assert pista in mensaje
+    assert "syntax" not in mensaje and "<string>" not in mensaje
+
+
+@pytest.mark.parametrize("texto", ["x**2", "x*-2", "2^-x", "1/x^5+1", "1.5x", ".5+1", "x^2.5"])
+def test_expresiones_validas_no_se_confunden_con_errores(texto):
+    parsear(texto)

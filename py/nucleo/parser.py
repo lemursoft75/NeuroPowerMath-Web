@@ -127,10 +127,16 @@ def _validar_tokens(texto, permitidos):
     try:
         tokens = list(tokenize.generate_tokens(io.StringIO(texto).readline))
     except (tokenize.TokenError, IndentationError, SyntaxError) as e:
-        raise ErrorEntrada(f"Expresión mal formada: {e}") from None
+        raise ErrorEntrada(_diagnosticar(texto)) from None
 
+    previo = None
     for tok in tokens:
         tipo, valor = tok.type, tok.string
+        if (tipo == tokenize.NUMBER and previo is not None
+                and previo.type == tokenize.NUMBER and previo.end == tok.start):
+            # "3..2" o "1.2.3": Python los leería como 3.*.2 y 1.2*.3 sin avisar
+            raise ErrorEntrada(f"Número mal escrito: '{previo.string}{valor}'.")
+        previo = tok
         if tipo in (tokenize.NEWLINE, tokenize.NL, tokenize.ENDMARKER,
                     tokenize.INDENT, tokenize.DEDENT):
             continue
@@ -207,10 +213,43 @@ def _parsear_lado(texto, tabla):
     except ErrorEntrada:
         raise
     except Exception as e:  # SyntaxError, TypeError, etc.
-        raise ErrorEntrada(f"No se pudo interpretar '{texto}': {e}") from None
+        raise ErrorEntrada(_diagnosticar(texto)) from None
     if not isinstance(expr, (sp.Basic, int, float)):
         raise ErrorEntrada(f"'{texto}' no es una expresión matemática.")
     return sp.sympify(expr) if not isinstance(expr, sp.Basic) else expr
+
+
+def _diagnosticar(texto):
+    """Explica en lenguaje claro por qué no se pudo leer la expresión."""
+    t = texto.strip().replace("**", "^")
+    cerca = lambda m: f" (cerca de «{m.group(0).strip()}»)"
+
+    nivel = 0
+    for c in t:
+        nivel += c == "("
+        nivel -= c == ")"
+        if nivel < 0:
+            return "Sobra un paréntesis de cierre ')'."
+    if nivel > 0:
+        return ("Falta cerrar un paréntesis: hay " + str(nivel) + " '(' sin su ')'."
+                if nivel > 1 else "Falta cerrar un paréntesis '('.")
+    if re.search(r"\(\s*\)", t):
+        return "Hay paréntesis vacíos '()': escribe algo dentro."
+    m = re.search(r"(^|[-+*/^(,])\s*\^", t)
+    if m:
+        return ("Falta la base de la potencia: escribe qué se eleva antes de '^', "
+                "por ejemplo x^5 o (x+1)^5" + (cerca(m) if m.group(1) else "") + ".")
+    m = re.match(r"\s*([*/])", t)
+    if m:
+        return f"La expresión no puede empezar con '{m.group(1)}'."
+    m = re.search(r"[-+*/^]\s*$", t)
+    if m:
+        return f"La expresión está incompleta: termina en '{m.group(0).strip()}'."
+    m = re.search(r"[-+*/]\s*[*/]", t)
+    if m:
+        return f"Hay dos operadores seguidos{cerca(m)}."
+    return ("No se pudo interpretar la expresión. Revisa los operadores y los paréntesis; "
+            "por ejemplo: 3x^2 + 2x - 1, sen(x)/x, e^(2x).")
 
 
 def parsear_numero(texto, nombre="valor"):

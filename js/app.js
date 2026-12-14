@@ -232,6 +232,8 @@ function insertar(texto, mover) {
   if (!campo || !document.contains(campo)) return;
   const inicio = campo.selectionStart ?? campo.value.length;
   const fin = campo.selectionEnd ?? campo.value.length;
+  // x² y xⁿ sin nada que elevar antes del cursor: se inserta x^… en lugar de un ^ suelto
+  if (texto.startsWith("^") && !/[\w)|π.!'′]\s*$/.test(campo.value.slice(0, inicio))) texto = "x" + texto;
   campo.value = campo.value.slice(0, inicio) + texto + campo.value.slice(fin);
   const pos = inicio + texto.length + mover;
   campo.focus();

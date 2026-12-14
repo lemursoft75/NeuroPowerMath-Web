@@ -108,6 +108,20 @@ await prueba("vista previa en vivo con KaTeX", async () => {
   await pagina.locator(".vista-previa.error").waitFor({ timeout: 10000 });
 });
 
+await prueba("teclado xⁿ sin base y error explicado", async () => {
+  await pagina.goto(`${BASE}#/integrar`);
+  await pagina.fill("#campo-expr", "1/");
+  await pagina.locator("#campo-expr").focus();
+  await pagina.locator(".teclado button", { hasText: "xⁿ" }).click();
+  const valor = await pagina.inputValue("#campo-expr");
+  espera(valor === "1/x^()", `el teclado insertó '${valor}'`);
+  await pagina.fill("#campo-expr", "1/^(5)+1");
+  const aviso = pagina.locator(".vista-previa.error", { hasText: "Falta la base" });
+  await aviso.waitFor({ timeout: 10000 });
+  const texto = await aviso.innerText();
+  espera(texto.includes("Falta la base de la potencia") && !texto.includes("syntax"), `mensaje: ${texto}`);
+});
+
 await prueba("integral por sustitución verificada", async () => {
   const t = await calcularCon("integrar", { expr: "4x^2/(1 - 8x^3)^4" });
   espera(t.includes("Verificado"), "falta la verificación");
