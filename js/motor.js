@@ -1,5 +1,5 @@
 // Comunicación con el worker de Python, con límite de tiempo por cálculo.
-import { TIEMPO_MAXIMO_MS } from "./config.js?v=1.3.3";
+import { TIEMPO_MAXIMO_MS } from "./config.js?v=1.3.4";
 
 export class Motor {
   constructor({ alProgreso, alListo, alFallo }) {
@@ -15,7 +15,7 @@ export class Motor {
 
   crearWorker() {
     this.listo = false;
-    this.worker = new Worker(new URL("./worker.js?v=1.3.3", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./worker.js?v=1.3.4", import.meta.url), { type: "module" });
     this.worker.onmessage = (e) => this.recibir(e.data);
     this.worker.onerror = (e) => {
       this.alFallo?.(e.message || "No se pudo iniciar el motor de cálculo.");

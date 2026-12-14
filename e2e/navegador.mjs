@@ -16,7 +16,7 @@ const { chromium } = require("playwright");
 const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".py": "text/plain", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
-  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/zip", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm" };
+  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/zip", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm", ".ttf": "font/ttf", ".woff": "font/woff" };
 
 const servidor = createServer(async (req, res) => {
   const ruta = join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -321,6 +321,19 @@ await prueba("festejo al tener resultado y botón Salir", async () => {
   await pagina.locator('#estado-motor[data-estado="listo"]').waitFor({ timeout: 240000 });
   espera(await pagina.locator("#salida").count() === 0, "la pantalla de salida no se cerró");
   await pagina.setViewportSize({ width: 1280, height: 900 });
+});
+
+await prueba("la página se muestra aunque la CDN externa no responda (datos móviles lentos)", async () => {
+  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => { localStorage.setItem("npm-intro", "no"); localStorage.setItem("npm-musica", "no"); });
+  await ctx.route("https://cdn.jsdelivr.net/**", () => {});   // nunca responde
+  const p = await ctx.newPage();
+  await p.goto(BASE, { waitUntil: "commit" });
+  await p.locator(".barra .marca").waitFor({ state: "visible", timeout: 5000 });
+  await p.locator("#campo-expr").waitFor({ state: "visible", timeout: 5000 });
+  const fondo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  espera(fondo !== "rgba(0, 0, 0, 0)" && fondo !== "rgb(255, 255, 255)", `la página se ve en blanco (${fondo})`);
+  await ctx.close();
 });
 
 await prueba("sin errores en la consola", async () => {

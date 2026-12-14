@@ -98,4 +98,6 @@ validarlo un profesional con la norma vigente.
 
 Código bajo licencia [MIT](LICENSE) © 2026 Xibalba Tech: puedes usarlo, modificarlo y redistribuirlo, siempre que conserves el aviso de copyright y la licencia.
 
-Las bibliotecas que la app carga desde la CDN conservan sus propias licencias: Pyodide (MPL-2.0), SymPy (BSD-3), mpmath (BSD-3), KaTeX (MIT) y Plotly.js (MIT).
+KaTeX y las tipografías (Orbitron y Share Tech Mono, licencia SIL OFL 1.1) se sirven desde este mismo sitio
+(`vendor/` y `assets/fuentes/`) para que la página se muestre aunque la CDN vaya lenta. Las bibliotecas
+conservan sus propias licencias: Pyodide (MPL-2.0), SymPy (BSD-3), mpmath (BSD-3), KaTeX (MIT) y Plotly.js (MIT).

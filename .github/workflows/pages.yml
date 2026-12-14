@@ -24,7 +24,7 @@ jobs:
       - name: Preparar el sitio (solo los archivos que sirve la app)
         run: |
           mkdir _site
-          cp -r index.html css js py assets _site/
+          cp -r index.html css js py assets vendor _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

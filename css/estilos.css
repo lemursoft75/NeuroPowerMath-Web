@@ -1,3 +1,11 @@
+/* Tipografías servidas desde el propio sitio (licencia SIL OFL, ver assets/fuentes) */
+@font-face { font-family: "Orbitron"; font-weight: 500; font-style: normal; font-display: swap;
+  src: url("../assets/fuentes/orbitron-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Orbitron"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../assets/fuentes/orbitron-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fuentes/share-tech-mono-latin-400-normal.woff2") format("woff2"); }
+
 /* Neuro Power Math — interfaz cyberpunk (neón sobre noche urbana).
    La impresión/PDF usa una paleta aparte: fondo blanco, texto negro y sin efectos. */
 
