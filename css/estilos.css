@@ -133,6 +133,8 @@ input:focus, select:focus, button:focus-visible, a:focus-visible {
 .vista-previa { min-height: 1.9rem; padding: 0.15rem 0.2rem; color: var(--texto); overflow-x: auto; font-size: 1.05rem; }
 .vista-previa .katex { font-size: 1.25em; }
 .vista-previa.error { color: var(--error); font-size: 0.85rem; }
+.vista-previa .rotulo { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--texto-suave);
+  margin-right: 0.5rem; text-transform: uppercase; vertical-align: middle; }
 .teclado { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .teclado button { min-width: 2.6rem; padding: 0.35rem 0.55rem; font-size: 0.9rem; }
 button {

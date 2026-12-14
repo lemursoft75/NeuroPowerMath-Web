@@ -17,7 +17,7 @@ export const ARCHIVOS_PY = [
 ];
 
 // Se cambia en cada versión para que el navegador no use archivos viejos.
-export const VERSION = "1.5.0";
+export const VERSION = "1.5.1";
 
 // Tiempo máximo de un cálculo antes de cancelarlo (milisegundos).
 export const TIEMPO_MAXIMO_MS = 45000;

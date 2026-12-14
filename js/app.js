@@ -1,9 +1,9 @@
 // Interfaz de Neuro Power Math.
-import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.0";
-import { Motor } from "./motor.js?v=1.5.0";
-import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.0";
-import { iniciarMusica } from "./musica.js?v=1.5.0";
-import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.0";
+import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.1";
+import { Motor } from "./motor.js?v=1.5.1";
+import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.1";
+import { iniciarMusica } from "./musica.js?v=1.5.1";
+import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.1";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {
@@ -371,8 +371,14 @@ async function vistaPrevia(control, vista, h) {
   const r = await motor.ejecutar("vista_previa", { expr: texto, modo: control.name === "expr" ? h.vista || "" : "" }, 5000);
   if (control.value.trim() !== texto) return; // el usuario siguió escribiendo
   vista.classList.toggle("error", !r.ok);
-  if (r.ok) latex(vista, r.latex, false);
-  else vista.textContent = r.error;
+  if (!r.ok) { vista.textContent = r.error; return; }
+  // En la calculadora numérica SymPy ya simplifica al leer (√8 → 2√2): mostrarlo sería adelantar el
+  // resultado, así que solo se avisan los errores de escritura.
+  if (h.vista === "calculadora") { vista.replaceChildren(); return; }
+  // En las demás herramientas se muestra cómo se interpretó lo escrito (no es el resultado)
+  const formula = crear("span", { class: "formula-leida" });
+  vista.replaceChildren(crear("span", { class: "rotulo", texto: "Se leyó:" }), formula);
+  latex(formula, r.latex, false);
 }
 
 function refrescarVistasPrevias() {

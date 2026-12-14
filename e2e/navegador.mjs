@@ -362,6 +362,18 @@ await prueba("calculadora numérica con su teclado", async () => {
   espera((await pagina.locator("#resultado").innerText()).includes("0.33333"), "1 ÷ 3 debe mostrar el decimal");
 });
 
+await prueba("la calculadora no adelanta el resultado antes de Calcular", async () => {
+  await pagina.goto(`${BASE}#/calculadora`);
+  await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  await pagina.fill("#campo-expr", "√8 + 1/3 + 1/6");
+  await pagina.waitForTimeout(1200);
+  const vista = pagina.locator(".vista-previa").first();
+  espera((await vista.innerText()).trim() === "", `la vista previa muestra «${await vista.innerText()}» antes de calcular`);
+  espera((await pagina.locator("#resultado").innerText()).trim() === "", "no debe haber resultado antes de Calcular");
+  await pagina.fill("#campo-expr", "3 +");
+  await pagina.locator(".vista-previa.error").first().waitFor({ timeout: 10000 });
+});
+
 await prueba("los ejemplos de Graficar funciones no marcan error", async () => {
   await pagina.goto(`${BASE}#/graficar`);
   await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
