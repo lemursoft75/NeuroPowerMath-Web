@@ -1,0 +1,4 @@
+# Copia de la app en Netlify (misma configuración que GitHub Pages)
+[build]
+  command = "bash tools/construir_sitio.sh"
+  publish = "_site"

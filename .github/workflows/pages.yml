@@ -22,10 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Preparar el sitio (solo los archivos que sirve la app)
-        run: |
-          mkdir _site
-          cp -r index.html css js py assets vendor _site/
-          touch _site/.nojekyll
+        run: bash tools/construir_sitio.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

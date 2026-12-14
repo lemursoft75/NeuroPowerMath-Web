@@ -88,6 +88,18 @@ El flujo `.github/workflows/pages.yml` publica el sitio en GitHub Pages en cada 
 Para activarlo: **Settings → Pages → Source: GitHub Actions**. En repositorios privados, GitHub Pages requiere un
 plan de pago (GitHub Pro, Team o Enterprise); con un repositorio público es gratis.
 
+## Copia en otro servidor (Cloudflare Pages o Netlify)
+
+Algunas redes móviles no llegan a GitHub Pages (pasa, por ejemplo, con ciertos iPhone con datos móviles).
+Para esos casos la app puede publicarse también en otro servidor, que se actualiza solo con cada cambio:
+
+- **Cloudflare Pages:** Workers & Pages → Create → Pages → Connect to Git → elige `NeuroPowerMath-Web`.
+  Build command: `bash tools/construir_sitio.sh` · Build output directory: `_site`.
+- **Netlify:** Add new site → Import from Git → elige `NeuroPowerMath-Web`. La configuración ya está en
+  `netlify.toml`.
+
+`tools/construir_sitio.sh` arma la carpeta `_site/` con solo los archivos de la app; GitHub Pages usa el mismo script.
+
 ## Aviso
 
 Los módulos de ingeniería son de uso educativo. La selección de conductores y protecciones usa la
