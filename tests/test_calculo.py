@@ -126,3 +126,23 @@ def test_formas_distintas_libro():
 
 def test_primitivas_distintas():
     assert not comparar_primitivas(x**2, x**3, x)["equivalentes"]
+
+
+def test_presentacion_de_libro_fracciones_parciales():
+    """∫1/(x³+1): ln sin |·| en la cuadrática positiva y arcotangente simplificada."""
+    from nucleo.calculo import integral_indefinida
+    r = integral_indefinida(1 / (x**3 + 1), x)
+    assert r["verificacion"]
+    texto = sp.latex(r["primitiva_mostrar"])
+    assert r"\left|{x + 1}\right|" in texto
+    assert r"\log{\left(x^{2} - x + 1 \right)}" in texto
+    assert r"\left(2 x - 1\right)" in texto
+
+
+def test_presentacion_junta_logaritmos_repetidos():
+    from nucleo.calculo import integral_indefinida
+    r = integral_indefinida(1 / (x**5 + 1), x)
+    assert r["verificacion"]
+    F = r["primitiva_mostrar"]
+    argumentos = [l.args[0] for l in F.atoms(sp.log)]
+    assert len(argumentos) == len(set(argumentos)) == 3

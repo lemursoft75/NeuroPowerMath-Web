@@ -259,6 +259,66 @@ def verificar_antiderivada(F, f, var):
 # ---------------------------------------------------------------------------
 
 
+def _mas_simple(*formas):
+    # Se mide lo que verá el alumno: la longitud del LaTeX
+    return min(formas, key=lambda e: (len(sp.latex(e)), sp.count_ops(e)))
+
+
+def _constante_simple(c):
+    r = sp.radsimp(c)
+    formas = [c, r, sp.factor(r), sp.sqrtdenest(r)]
+    if c.is_number and c.has(sp.Pow) and c.is_extended_real and c != 0:
+        # √2·⁴√5·√(√5−1)/5 = √(10 − 2√5)/5: se juntan los radicales en uno solo
+        cuadrado = sp.radsimp(sp.expand(c**2))
+        raiz = sp.sqrt(cuadrado)
+        raiz = _mas_simple(raiz, sp.radsimp(raiz), sp.sqrt(sp.factor(cuadrado)))
+        formas.append(raiz if c.is_positive else -raiz)
+    return _mas_simple(*formas)
+
+
+def _polinomio_simple(a, var):
+    """x**2 + x*(-1/2 + sqrt(5)/2) + 1 con cada coeficiente en su forma más corta."""
+    a = sp.expand(a)
+    if not a.is_polynomial(var):
+        return a
+    return sp.Add(*[_constante_simple(c) * var**k for (k,), c in sp.Poly(a, var).terms()])
+
+
+def presentar_primitiva(F, var):
+    """Forma de libro: junta los logaritmos con el mismo argumento y simplifica
+    radicales en coeficientes y en arcotangentes. Si algo sale peor, se deja F."""
+    if not F.has(sp.log, sp.atan):
+        return F
+    logs, otros = {}, []
+    for t in sp.Add.make_args(F):
+        c, nucleo = t.as_independent(var, as_Add=False)
+        if isinstance(nucleo, sp.log):
+            arg = nucleo.args[0]
+            logs[arg] = logs.get(arg, 0) + c
+        elif isinstance(nucleo, sp.atan):
+            arg = sp.radsimp(nucleo.args[0])
+            arg = _mas_simple(nucleo.args[0], arg, sp.factor(arg),
+                              _polinomio_simple(sp.radsimp(sp.expand(arg)), var))
+            otros.append(_constante_simple(c) * sp.atan(arg))
+        else:
+            otros.append(t)
+    G = sp.Add(*[_constante_simple(c) * sp.log(_polinomio_simple(a, var))
+                 for a, c in logs.items()], *otros)
+    return G if len(sp.latex(G)) <= len(sp.latex(F)) else F
+
+
+def _es_no_negativo(arg, var, real):
+    if arg.subs(var, real).is_nonnegative:
+        return True
+    # Cuadrática a·x² + b·x + c con a > 0 y discriminante < 0: siempre positiva
+    if arg.is_polynomial(var):
+        p = sp.Poly(arg, var)
+        if p.degree() == 2:
+            a, b, c = p.all_coeffs()
+            return bool(a.is_positive and (b**2 - 4 * a * c).is_negative)
+    return False
+
+
 def logs_con_valor_absoluto(F, f, var):
     """Escribe ln|u| en lugar de ln(u), como en los libros de cálculo real.
 
@@ -272,7 +332,7 @@ def logs_con_valor_absoluto(F, f, var):
     def cambiar(arg):
         if arg in en_integrando or isinstance(arg, sp.Abs):
             return sp.log(arg)
-        if arg.subs(var, real).is_nonnegative:
+        if _es_no_negativo(arg, var, real):
             return sp.log(arg)
         return sp.log(sp.Abs(arg))
 
@@ -307,6 +367,11 @@ def integral_indefinida(f, var):
                 verificados.append((sp.count_ops(c), len(verificados), c, v))
         if verificados:
             _, _, F, verificacion = min(verificados)
+            G = presentar_primitiva(F, var)
+            if G is not F:
+                v = verificar_antiderivada(G, f, var)
+                if v:
+                    F, verificacion = G, v
     return {
         "primitiva": F,
         "primitiva_mostrar": logs_con_valor_absoluto(F, f, var) if elemental else F,
