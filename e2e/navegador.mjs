@@ -16,7 +16,7 @@ const { chromium } = require("playwright");
 const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".py": "text/plain", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
-  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/zip", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".mp4": "video/mp4" };
+  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/zip", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm" };
 
 const servidor = createServer(async (req, res) => {
   const ruta = join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -33,7 +33,8 @@ const BASE = `http://127.0.0.1:${servidor.address().port}/`;
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
 // La cinemática de bienvenida tiene su propia prueba; en las demás se omite
-await contexto.addInitScript(() => { localStorage.setItem("npm-intro", "no"); localStorage.setItem("npm-musica", "no"); });
+await contexto.addInitScript(() => { localStorage.setItem("npm-intro", "no"); localStorage.setItem("npm-musica", "no");
+  localStorage.setItem("npm-festejo", "no"); });
 
 if (process.env.CDN_LOCAL) {
   const local = process.env.CDN_LOCAL;
@@ -279,6 +280,31 @@ await prueba("cinemática de bienvenida: aparece, se puede saltar y no se repite
   await p.reload();
   espera(await musica.getAttribute("aria-pressed") === "false", "no recordó que se silenció");
   await ctx.close();
+});
+
+await prueba("festejo al tener resultado y botón Salir", async () => {
+  await pagina.evaluate(() => localStorage.removeItem("npm-festejo"));
+  await pagina.setViewportSize({ width: 390, height: 844 });
+  await calcularCon("derivar", { expr: "x^3" });
+  const caja = pagina.locator("#festejo.visible");
+  await caja.waitFor({ timeout: 5000 });
+  const r = await caja.boundingBox();
+  espera(r.x + r.width > 360 && r.y < 160, `el recuadro no está arriba a la derecha: ${JSON.stringify(r)}`);
+  await captura("festejo-movil");
+  await pagina.locator(".festejo-cerrar").click();
+  await pagina.locator("#festejo.visible").waitFor({ state: "detached", timeout: 3000 });
+  await pagina.evaluate(() => localStorage.setItem("npm-festejo", "no"));
+  // Salir: pantalla de despedida y volver a entrar
+  await pagina.click("#boton-menu", { force: true });
+  await pagina.locator(".menu-salir").click();
+  await pagina.locator("#salida").waitFor({ timeout: 3000 });
+  await pagina.waitForTimeout(500);
+  await captura("salida-movil");
+  await pagina.locator("#salida button").click();
+  await pagina.waitForLoadState("load");
+  await pagina.locator('#estado-motor[data-estado="listo"]').waitFor({ timeout: 240000 });
+  espera(await pagina.locator("#salida").count() === 0, "la pantalla de salida no se cerró");
+  await pagina.setViewportSize({ width: 1280, height: 900 });
 });
 
 await prueba("sin errores en la consola", async () => {

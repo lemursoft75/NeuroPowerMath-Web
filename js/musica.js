@@ -74,6 +74,9 @@ export function iniciarMusica(boton) {
 
   // Un toque durante la cinemática (p. ej. «Saltar») cuenta como gesto: la música
   // arranca en ese mismo instante, cuando aparece la calculadora.
+  // Para «Salir»: detiene la música sin cambiar la preferencia guardada
+  window.npmMusicaControl = { detener() { quiereSonar = false; delete audio.dataset.sonando; audio.pause(); } };
+
   const empezar = () => { quiereSonar = true; tocar(); };
   if (document.querySelector("#intro:not(.saliendo)")) window.addEventListener("npm-intro-cerrada", empezar, { once: true });
   else empezar();

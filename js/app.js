@@ -3,6 +3,7 @@ import { GRUPOS, HERRAMIENTAS, TECLADO } from "./herramientas.js";
 import { Motor } from "./motor.js";
 import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js";
 import { iniciarMusica } from "./musica.js";
+import { festejar, salir } from "./extras.js";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {
@@ -129,6 +130,8 @@ function construirMenu() {
   nav.append(crear("details", { open: true }, crear("summary", { texto: "Más" }), crear("ul", {},
     crear("li", {}, crear("a", { href: "#/historial", "data-id": "historial", texto: "Historial" })),
     crear("li", {}, crear("a", { href: "#/ayuda", "data-id": "ayuda", texto: "Ayuda y sintaxis" })))));
+  // En el celular «Salir» va aquí (en la barra no cabe); en escritorio está en la barra
+  nav.append(crear("button", { type: "button", class: "menu-salir", texto: "⏻  Salir", onclick: salir }));
   marcarActivo();
 }
 
@@ -351,7 +354,10 @@ async function calcular() {
   actualizarBotones();
   if (estado.herramienta !== h) return;
   mostrarResultado(r);
-  if (r.ok) guardarHistorial(h, valores, r);
+  if (r.ok) {
+    guardarHistorial(h, valores, r);
+    festejar();
+  }
   history.replaceState(null, "", `#/${h.id}?${new URLSearchParams(
     Object.fromEntries(Object.entries(valores).filter(([, v]) => v !== "")))}`);
 }
@@ -488,3 +494,4 @@ document.addEventListener("keydown", (e) => {
 construirMenu();
 navegar();
 iniciarMusica($("#boton-musica"));
+$("#boton-salir").addEventListener("click", salir);
