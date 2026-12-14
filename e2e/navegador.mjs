@@ -343,6 +343,39 @@ await prueba("la app (motor y gráficas incluidos) funciona aunque la CDN extern
   await ctx.close();
 });
 
+await prueba("calculadora numérica con su teclado", async () => {
+  await pagina.goto(`${BASE}#/calculadora`);
+  await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  const tecla = (t) => pagina.locator(".teclado-calculadora button", { hasText: new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }).click();
+  for (const t of ["1", "2", "+", "3", "×", "4"]) await tecla(t);
+  espera((await pagina.inputValue("#campo-expr")).replace(/\s/g, "") === "12+3×4", `las teclas no escriben la operación: «${await pagina.inputValue("#campo-expr")}»`);
+  await tecla("=");
+  await pagina.locator("#resultado .resultado").first().waitFor({ timeout: 30000 });
+  espera((await pagina.locator("#resultado").innerText()).includes("24"), "12 + 3 × 4 debe dar 24");
+  await tecla("⌫");
+  espera((await pagina.inputValue("#campo-expr")).replace(/\s/g, "") === "12+3×", "⌫ debe borrar el último carácter");
+  await tecla("C");
+  espera((await pagina.inputValue("#campo-expr")) === "", "C debe borrar todo");
+  for (const t of ["1", "÷", "3"]) await tecla(t);
+  await tecla("=");
+  await pagina.locator("#resultado .resultado").first().waitFor({ timeout: 30000 });
+  espera((await pagina.locator("#resultado").innerText()).includes("0.33333"), "1 ÷ 3 debe mostrar el decimal");
+});
+
+await prueba("los ejemplos de Graficar funciones no marcan error", async () => {
+  await pagina.goto(`${BASE}#/graficar`);
+  await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  for (const chip of await pagina.locator(".ejemplos .chip").all()) {
+    await chip.click();
+    await pagina.waitForTimeout(900);
+    const vista = pagina.locator(".vista-previa").first();
+    espera(!(await vista.evaluate((e) => e.classList.contains("error"))),
+      `la vista previa marca error con «${await chip.innerText()}»: ${await vista.innerText()}`);
+  }
+  await pagina.click("#boton-calcular");
+  await pagina.locator("#resultado .grafica .main-svg").first().waitFor({ timeout: 30000 });
+});
+
 await prueba("sin errores en la consola", async () => {
   espera(relevantes.length === 0, relevantes.join("\n"));
 });

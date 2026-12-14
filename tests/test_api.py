@@ -4,6 +4,7 @@ import json
 import pytest
 
 import api
+from nucleo.parser import ErrorEntrada
 
 
 def ejecutar(op, **datos):
@@ -145,3 +146,44 @@ def test_modulos_registrados():
         valores = {c["id"]: c["valor"] or c["ejemplo"] for c in m["campos"]}
         r = ejecutar("modulo", id=m["id"], valores=valores)
         assert r["ok"], (m["id"], r.get("error"))
+
+
+@pytest.mark.parametrize("expr, exacto, decimal", [
+    ("2 + 3 × 4", "14", None),
+    ("(15 − 3) ÷ 4", "3", None),
+    ("1/3 + 1/6", r"\frac{1}{2}", "0.5"),
+    ("0.1 + 0.2", r"\frac{3}{10}", "0.3"),  # exacto, sin el error del punto flotante
+    ("√2 × √8", "4", None),
+    ("15% × 200", "30", None),
+    ("sen(30°)", r"\frac{1}{2}", "0.5"),
+    ("5!", "120", None),
+    ("2^10", "1024", None),
+    ("∛27", "3", None),
+    ("√8", r"2 \sqrt{2}", "2.82842712474619"),
+])
+def test_calculadora_numerica(expr, exacto, decimal):
+    r = api.op_aritmetica({"expr": expr})
+    assert r["resultado_latex"] == exacto
+    latex = [b["latex"] for b in r["bloques"] if b["tipo"] == "ecuacion"]
+    if decimal is None:
+        assert len(latex) == 1
+    else:
+        assert latex[1] == rf"\approx {decimal}"
+
+
+@pytest.mark.parametrize("expr, mensaje", [
+    ("1/0", "división entre cero"),
+    ("x + 1", "trabaja con números"),
+    ("2x = 6", "trabaja con números"),
+    ("2 = 2", "no resuelve ecuaciones"),
+    ("3 +", "termina"),
+])
+def test_calculadora_numerica_errores(expr, mensaje):
+    with pytest.raises(ErrorEntrada, match=mensaje):
+        api.op_aritmetica({"expr": expr})
+
+
+def test_vista_previa_de_varias_funciones_para_graficar():
+    # Los ejemplos de «Graficar funciones» usan ; y no deben marcar error en la vista previa
+    for expr in ["sen(x); cos(x)", "x^3 - 3x; 3x^2 - 3", "e^x; ln(x)"]:
+        assert ";" in api.op_vista_previa({"expr": expr, "modo": "lista"})["latex"]

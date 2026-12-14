@@ -10,16 +10,16 @@
   <!-- Todo lo necesario para mostrar la página se sirve desde este mismo sitio:
        si una CDN externa va lenta (p. ej. con datos móviles) la página no se queda en blanco. -->
   <style>html { background: #06050d; color: #e8f0ff; } html[data-tema="claro"] { background: #eceffa; color: #0f1030; }</style>
-  <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1.4.0">
-  <script defer src="vendor/katex/katex.min.js?v=1.4.0"></script>
-  <link rel="stylesheet" href="css/estilos.css?v=1.4.0">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1.5.0">
+  <script defer src="vendor/katex/katex.min.js?v=1.5.0"></script>
+  <link rel="stylesheet" href="css/estilos.css?v=1.5.0">
   <script>
     // Tema guardado (antes de pintar para evitar parpadeo)
     const tema = localStorage.getItem("npm-tema");
     if (tema) document.documentElement.dataset.tema = tema;
   </script>
-  <script defer src="js/intro.js?v=1.4.0"></script>
-  <script type="module" src="js/app.js?v=1.4.0"></script>
+  <script defer src="js/intro.js?v=1.5.0"></script>
+  <script type="module" src="js/app.js?v=1.5.0"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -73,6 +73,9 @@
           <tr><td>Logaritmo base 10</td><td><code>log10(x)</code></td><td data-tex="\log_{10} x"></td></tr>
           <tr><td>Exponencial, π, i</td><td><code>e^x</code>, <code>pi</code> o <code>π</code>, <code>i</code></td><td data-tex="e^x,\ \pi,\ i"></td></tr>
           <tr><td>Valor absoluto</td><td><code>|x - 1|</code> o <code>abs(x - 1)</code></td><td data-tex="|x-1|"></td></tr>
+          <tr><td>Porcentaje</td><td><code>15% × 200</code></td><td data-tex="\tfrac{15}{100}\cdot 200"></td></tr>
+          <tr><td>Grados (ángulos)</td><td><code>sen(30°)</code> (sin °, los ángulos van en radianes)</td><td data-tex="\sin\left(30\cdot\tfrac{\pi}{180}\right)"></td></tr>
+          <tr><td>Factorial</td><td><code>5!</code></td><td data-tex="5!"></td></tr>
           <tr><td>Infinito (límites)</td><td><code>oo</code></td><td data-tex="\infty"></td></tr>
           <tr><td>Ecuación</td><td><code>x^2 - 4 = 0</code></td><td data-tex="x^2-4=0"></td></tr>
           <tr><td>Sistema</td><td><code>2x + 3y = 12; x - y = 2</code></td><td data-tex="\begin{cases}2x+3y=12\\x-y=2\end{cases}"></td></tr>

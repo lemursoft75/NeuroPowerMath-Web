@@ -93,6 +93,9 @@ def op_vista_previa(datos):
     if modo == "sistema":
         partes = [p for p in texto.split(";") if p.strip()]
         return {"latex": r"\begin{cases}" + r"\\".join(L(parsear(p)) for p in partes) + r"\end{cases}"}
+    if modo == "lista":
+        partes = [p for p in texto.split(";") if p.strip()]
+        return {"latex": r";\quad ".join(L(parsear(p)) for p in partes)}
     if modo == "edo":
         return {"latex": L(_leer_edo(texto)[0])}
     return {"latex": L(parsear(texto))}
@@ -635,6 +638,44 @@ def op_evaluar(datos):
     return {"titulo": "Evaluación", "bloques": bloques, "resultado_latex": L(exacto)}
 
 
+def _decimal(valor, digitos=15):
+    """Texto decimal sin ceros sobrantes: 0.500000 -> 0.5."""
+    v = sp.N(valor, digitos)
+    texto = L(v)
+    if v.is_real and "." in texto and "e" not in texto.lower() and "\\cdot" not in texto:
+        texto = texto.rstrip("0").rstrip(".")
+    return texto
+
+
+def op_aritmetica(datos):
+    """Calculadora numérica: resultado exacto (fracciones y radicales) y decimal."""
+    texto = _texto(datos, "expr")
+    con_variables = ("La calculadora trabaja con números. Para expresiones con x usa Derivadas, "
+                     "Integrales, Ecuaciones o Graficar.")
+    try:
+        e = parsear(texto, variables=())
+    except ErrorEntrada as error:
+        if "Nombre no reconocido: '" in str(error) and re.search(r"(?<![A-Za-z])[xyzt](?![A-Za-z(])", texto):
+            raise ErrorEntrada(con_variables) from None
+        raise
+    if isinstance(e, (sp.Equality, sp.logic.boolalg.BooleanAtom)):
+        raise ErrorEntrada("La calculadora no resuelve ecuaciones: usa la herramienta «Ecuaciones».")
+    if e.free_symbols:
+        raise ErrorEntrada(con_variables)
+    # 0.1 + 0.2 se calcula como 1/10 + 2/10 (exacto), no con el error del punto flotante
+    e = e.xreplace({f: sp.Rational(str(f)) for f in e.atoms(sp.Float)})
+    exacto = sp.simplify(e)
+    if exacto.has(sp.zoo, sp.nan, sp.oo, -sp.oo):
+        raise ErrorEntrada("Operación no definida: revisa si hay una división entre cero.")
+    operacion = re.sub(r"\s+", " ", texto).replace("*", "×").replace("/", "÷").replace("-", "−")
+    bloques = [ecuacion(rf"= {L(exacto)}", f"{operacion}")]
+    if not exacto.is_Integer:
+        bloques.append(ecuacion(rf"\approx {_decimal(exacto)}", "Valor decimal (15 cifras significativas)"))
+    if exacto.is_real is False:
+        bloques.append(aviso("info", "El resultado es un número complejo (i = √−1)."))
+    return {"titulo": "Resultado", "bloques": bloques, "resultado_latex": L(exacto)}
+
+
 def op_graficar(datos):
     textos = [t for t in _texto(datos, "expr").split(";") if t.strip()]
     if not textos:
@@ -694,7 +735,7 @@ OPERACIONES = {
     "vista_previa": op_vista_previa, "derivar": op_derivar, "integrar": op_integrar,
     "definida": op_definida, "doble": op_doble, "solido": op_solido, "limite": op_limite,
     "taylor": op_taylor, "ecuacion": op_ecuacion, "sistema": op_sistema, "edo": op_edo,
-    "evaluar": op_evaluar, "graficar": op_graficar, "comparar": op_comparar,
+    "evaluar": op_evaluar, "aritmetica": op_aritmetica, "graficar": op_graficar, "comparar": op_comparar,
     "modulos": op_modulos, "modulo": op_modulo,
 }
 

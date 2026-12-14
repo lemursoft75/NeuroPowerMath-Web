@@ -7,6 +7,7 @@ const variable = {
 };
 
 export const GRUPOS = [
+  { id: "numerica", titulo: "Calculadora" },
   { id: "calculo", titulo: "Cálculo" },
   { id: "algebra", titulo: "Álgebra" },
   { id: "edo", titulo: "Ecuaciones diferenciales" },
@@ -14,6 +15,16 @@ export const GRUPOS = [
 ];
 
 export const HERRAMIENTAS = [
+  {
+    id: "calculadora", grupo: "numerica", titulo: "Calculadora numérica", op: "aritmetica", vista: "calculadora",
+    descripcion: "Operaciones con números: suma, resta, multiplicación, división, potencias, raíces, porcentajes, "
+      + "factorial y funciones. Resultado exacto (fracciones y radicales) y decimal.",
+    campos: [{ id: "expr", etiqueta: "Operación", tipo: "expr", placeholder: "2 + 3 × 4" }],
+    ejemplos: [
+      { expr: "2 + 3 × 4" }, { expr: "(15 − 3) ÷ 4" }, { expr: "1/3 + 1/6" }, { expr: "√2 × √8" },
+      { expr: "15% × 200" }, { expr: "2^10" }, { expr: "sen(30°)" }, { expr: "5!" },
+    ],
+  },
   {
     id: "derivar", grupo: "calculo", titulo: "Derivadas", op: "derivar",
     descripcion: "Derivadas de cualquier orden y derivadas parciales, con las reglas aplicadas.",
@@ -167,7 +178,7 @@ export const HERRAMIENTAS = [
     ],
   },
   {
-    id: "graficar", grupo: "graficas", titulo: "Graficar funciones", op: "graficar",
+    id: "graficar", grupo: "graficas", titulo: "Graficar funciones", op: "graficar", vista: "lista",
     descripcion: "Hasta 6 funciones a la vez (separadas por ;) con zoom interactivo.",
     campos: [
       { id: "expr", etiqueta: "Funciones (separadas por ;)", tipo: "expr", placeholder: "sen(x); x^2/10" },
@@ -183,7 +194,20 @@ export const HERRAMIENTAS = [
 
 // Botones del teclado matemático: [texto mostrado, texto insertado, desplazamiento del cursor]
 export const TECLADO = [
+  ["+", " + "], ["−", " − "], ["×", " × "], ["÷", " ÷ "], ["(", "("], [")", ")"],
   ["x²", "^2"], ["xⁿ", "^()", -1], ["√", "√()", -1], ["π", "π"], ["e", "e"],
   ["sen", "sen()", -1], ["cos", "cos()", -1], ["tan", "tan()", -1], ["ln", "ln()", -1],
-  ["|x|", "||", -1], ["(", "("], [")", ")"], ["=", " = "], ["∞", "oo"], ["y′", "y'"],
+  ["|x|", "||", -1], ["=", " = "], ["∞", "oo"], ["y′", "y'"],
+];
+
+// Teclado de la calculadora numérica (5 columnas). Acción especial: "borrar", "retroceso" o "calcular".
+export const TECLADO_CALCULADORA = [
+  ["C", { accion: "borrar" }, 0, "funcion"], ["⌫", { accion: "retroceso" }, 0, "funcion"],
+  ["(", "("], [")", ")"], ["÷", " ÷ ", 0, "operador"],
+  ["7", "7", 0, "digito"], ["8", "8", 0, "digito"], ["9", "9", 0, "digito"], ["√", "√()", -1], ["×", " × ", 0, "operador"],
+  ["4", "4", 0, "digito"], ["5", "5", 0, "digito"], ["6", "6", 0, "digito"], ["x²", "^2"], ["−", " − ", 0, "operador"],
+  ["1", "1", 0, "digito"], ["2", "2", 0, "digito"], ["3", "3", 0, "digito"], ["xʸ", "^()", -1], ["+", " + ", 0, "operador"],
+  ["0", "0", 0, "digito"], [".", ".", 0, "digito"], ["%", "%"], ["π", "π"], ["=", { accion: "calcular" }, 0, "igual"],
+  ["sen", "sen()", -1], ["cos", "cos()", -1], ["tan", "tan()", -1], ["°", "°"], ["∛", "∛()", -1],
+  ["ln", "ln()", -1], ["log", "log10()", -1], ["eˣ", "e^()", -1], ["n!", "!"], ["1/x", "1/()", -1],
 ];

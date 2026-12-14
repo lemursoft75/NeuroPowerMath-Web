@@ -395,6 +395,24 @@ button.primario { text-transform: uppercase; font-size: 0.92rem; border: none;
 button.primario:hover:not(:disabled) { color: var(--acento-texto); filter: brightness(1.15) drop-shadow(0 0 8px var(--acento)); }
 .teclado button { font-family: var(--mono); border-color: color-mix(in srgb, var(--acento-2) 40%, var(--borde)); }
 .teclado button:hover:not(:disabled) { border-color: var(--acento-2); color: var(--acento-2); box-shadow: var(--brillo-2); }
+/* Teclado de la calculadora numérica */
+.teclado-calculadora {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.45rem; max-width: 28rem;
+}
+.teclado-calculadora button {
+  font-family: var(--mono); font-size: 1.15rem; min-height: 3rem; padding: 0.4rem 0.2rem; border-radius: 6px;
+  border-color: color-mix(in srgb, var(--acento-2) 35%, var(--borde)); touch-action: manipulation;
+}
+.teclado-calculadora button.digito { background: var(--panel); font-size: 1.3rem; }
+.teclado-calculadora button.operador { color: var(--acento); border-color: color-mix(in srgb, var(--acento) 55%, var(--borde)); font-size: 1.4rem; }
+.teclado-calculadora button.funcion { color: var(--error); border-color: color-mix(in srgb, var(--error) 50%, var(--borde)); }
+.teclado-calculadora button.igual { background: var(--acento); color: var(--acento-texto); border: none; font-size: 1.4rem; }
+.teclado-calculadora button:hover:not(:disabled) { border-color: var(--acento-2); box-shadow: var(--brillo-2); }
+.teclado-calculadora button.igual:hover:not(:disabled) { color: var(--acento-texto); filter: brightness(1.15); }
+@media (max-width: 480px) {
+  .teclado-calculadora { gap: 0.35rem; max-width: none; }
+  .teclado-calculadora button { min-height: 2.9rem; font-size: 1.05rem; }
+}
 .chip { font-family: var(--mono); border-radius: 2px; }
 .ejemplos { border-top-color: color-mix(in srgb, var(--acento) 30%, var(--borde)); }
 
@@ -436,7 +454,7 @@ button.primario:hover:not(:disabled) { color: var(--acento-texto); filter: brigh
     color-scheme: light;
   }
   @page { margin: 14mm; }
-  #intro, .barra, #menu, .pie, .teclado, .acciones, .ejemplos, .resultado-acciones, #notificacion, .vista-previa
+  #intro, .barra, #menu, .pie, .teclado, .teclado-calculadora, .acciones, .ejemplos, .resultado-acciones, #notificacion, .vista-previa
     { display: none !important; }
   body { background: #fff !important; color: #000; font-size: 11pt; }
   body::after, .tarjeta::before, .tarjeta::after, .encabezado-herramienta h1::after { display: none !important; }

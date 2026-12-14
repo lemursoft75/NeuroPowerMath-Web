@@ -96,6 +96,12 @@ def _normalizar(texto):
     # √2·√8 -> sqrt(2)*sqrt(8): la raíz abarca solo el número o la variable que sigue
     texto = re.sub(r"√\s*(\d+(?:\.\d+)?|[A-Za-zπ](?![\w(]))", r" sqrt(\1)", texto)
     texto = texto.replace("√", " sqrt ")
+    texto = re.sub(r"∛\s*(\d+(?:\.\d+)?|[A-Za-zπ](?![\w(]))", r" cbrt(\1)", texto)
+    texto = texto.replace("∛", " cbrt ")
+    # Notación de calculadora: 15% -> 15/100, 30° -> 30·π/180, 5! -> factorial(5)
+    texto = re.sub(r"(\d+(?:\.\d+)?|\.\d+)\s*%", r"(\1/100)", texto)
+    texto = re.sub(r"\s*°", r"*(pi/180)", texto)
+    texto = re.sub(r"(\d+)\s*!(?!=)", r" factorial(\1)", texto)
     for viejo, nuevo in REEMPLAZOS:
         texto = texto.replace(viejo, nuevo)
     if "|" in texto:

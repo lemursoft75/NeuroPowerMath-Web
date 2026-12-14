@@ -1,9 +1,9 @@
 // Interfaz de Neuro Power Math.
-import { GRUPOS, HERRAMIENTAS, TECLADO } from "./herramientas.js?v=1.4.0";
-import { Motor } from "./motor.js?v=1.4.0";
-import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.4.0";
-import { iniciarMusica } from "./musica.js?v=1.4.0";
-import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.4.0";
+import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.0";
+import { Motor } from "./motor.js?v=1.5.0";
+import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.0";
+import { iniciarMusica } from "./musica.js?v=1.5.0";
+import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.0";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {
@@ -144,7 +144,7 @@ function marcarActivo() {
 
 function leerRuta() {
   const [ruta, consulta = ""] = location.hash.replace(/^#\/?/, "").split("?");
-  return { id: ruta || "integrar", valores: Object.fromEntries(new URLSearchParams(consulta)) };
+  return { id: ruta || "calculadora", valores: Object.fromEntries(new URLSearchParams(consulta)) };
 }
 
 function navegar() {
@@ -163,7 +163,7 @@ function navegar() {
       }, 300);
       return;
     }
-    location.hash = "#/integrar";
+    location.hash = "#/calculadora";
     return;
   }
   mostrarHerramienta(h, valores);
@@ -178,6 +178,7 @@ function mostrarHerramienta(h, valores = {}) {
   ocultarFestejo();   // «Limpiar» y cambiar de herramienta también quitan el recuadro
   marcarActivo();
   document.title = `${h.titulo} · Neuro Power Math`;
+  let primerCampo = null;
   const formulario = crear("form", { class: "formulario", novalidate: true, onsubmit: (e) => { e.preventDefault(); calcular({ festejo: true }); } });
 
   const filaCorta = crear("div", { class: "fila-corta" });
@@ -203,17 +204,25 @@ function mostrarHerramienta(h, valores = {}) {
       bloque.append(vista);
       control.addEventListener("input", () => programarVistaPrevia(control, vista, h));
       control.addEventListener("focus", () => { estado.campoActivo = control; });
-      if (!estado.campoActivo || !document.contains(estado.campoActivo)) estado.campoActivo = control;
+      // El teclado escribe en el primer campo de fórmula de la herramienta nueva (el de la anterior ya no existe)
+      if (!primerCampo) { primerCampo = control; estado.campoActivo = control; }
     }
     if (c.ancho === "corto") filaCorta.append(bloque);
     else formulario.append(bloque);
   }
   if (filaCorta.children.length) formulario.append(filaCorta);
 
-  if (h.campos.some((c) => c.tipo === "expr")) {
+  if (h.vista === "calculadora") {
+    formulario.append(crear("div", { class: "teclado-calculadora", role: "group", "aria-label": "Teclado de la calculadora" },
+      TECLADO_CALCULADORA.map(([etq, valor, mover, clase]) => crear("button", {
+        type: "button", texto: etq, class: clase || "",
+        title: typeof valor === "string" ? `Insertar ${valor.trim()}` : { borrar: "Borrar todo", retroceso: "Borrar el último carácter", calcular: "Calcular" }[valor.accion],
+        onclick: () => (typeof valor === "string" ? insertar(valor, mover || 0) : teclaEspecial(valor.accion)),
+      }))));
+  } else if (h.campos.some((c) => c.tipo === "expr")) {
     formulario.append(crear("div", { class: "teclado", role: "group", "aria-label": "Teclado matemático" },
       TECLADO.map(([etq, texto, mover]) => crear("button", {
-        type: "button", texto: etq, title: `Insertar ${texto}`,
+        type: "button", texto: etq, title: `Insertar ${texto.trim()}`,
         onclick: () => insertar(texto, mover || 0),
       }))));
   }
@@ -278,9 +287,40 @@ function insertar(texto, mover) {
   if (texto.startsWith("^") && !/[\w)|π.!'′]\s*$/.test(campo.value.slice(0, inicio))) texto = "x" + texto;
   campo.value = campo.value.slice(0, inicio) + texto + campo.value.slice(fin);
   const pos = inicio + texto.length + mover;
-  campo.focus();
+  if (enfocarCampo()) campo.focus();
   campo.setSelectionRange(pos, pos);
   campo.dispatchEvent(new Event("input"));
+}
+
+// C, ⌫ e = de la calculadora numérica
+function teclaEspecial(accion) {
+  const campo = estado.campoActivo;
+  if (!campo || !document.contains(campo)) return;
+  if (accion === "calcular") {
+    if (!$("#boton-calcular").disabled) $(".formulario").requestSubmit($("#boton-calcular"));
+    return;
+  }
+  if (accion === "borrar") {
+    campo.value = "";
+    $("#resultado").replaceChildren();
+    ocultarFestejo();
+  } else {
+    const inicio = campo.selectionStart ?? campo.value.length;
+    const fin = campo.selectionEnd ?? campo.value.length;
+    // Se borra la selección o el carácter anterior (los operadores llevan espacios: se borran juntos)
+    let desde = inicio === fin ? Math.max(0, inicio - 1) : inicio;
+    if (inicio === fin && campo.value[desde] === " ") desde = campo.value.slice(0, inicio).replace(/\s*\S\s*$/, "").length;
+    campo.value = campo.value.slice(0, desde) + campo.value.slice(fin);
+    campo.setSelectionRange(desde, desde);
+  }
+  if (enfocarCampo()) campo.focus();
+  campo.dispatchEvent(new Event("input"));
+}
+
+// En la calculadora con pantalla táctil no se enfoca el campo: así no se abre el teclado del
+// teléfono encima del teclado de la calculadora.
+function enfocarCampo() {
+  return !(estado.herramienta?.vista === "calculadora" && matchMedia("(pointer: coarse)").matches);
 }
 
 function actualizarBotones() {
