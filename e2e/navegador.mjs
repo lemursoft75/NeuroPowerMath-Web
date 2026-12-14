@@ -32,6 +32,8 @@ const BASE = `http://127.0.0.1:${servidor.address().port}/`;
 
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
+// La cinemática de bienvenida tiene su propia prueba; en las demás se omite
+await contexto.addInitScript(() => localStorage.setItem("npm-intro", "no"));
 
 if (process.env.CDN_LOCAL) {
   const local = process.env.CDN_LOCAL;
@@ -241,6 +243,25 @@ await prueba("vista móvil y tema oscuro", async () => {
 });
 
 const relevantes = errores.filter((e) => !/favicon|ERR_ABORTED/.test(e));
+await prueba("cinemática de bienvenida: aparece, se puede saltar y no se repite", async () => {
+  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 } });
+  if (process.env.CDN_LOCAL) await ctx.route("https://cdn.jsdelivr.net/**", (r) => r.abort());
+  const p = await ctx.newPage();
+  await p.goto(BASE);
+  const capa = p.locator("#intro");
+  await capa.waitFor({ timeout: 5000 });
+  const tipo = await p.locator("#intro video source").getAttribute("type");
+  espera(tipo === "video/mp4", "falta el video");
+  // El Chromium de Playwright no trae H.264: si el video no se puede reproducir
+  // la capa debe cerrarse sola; si se puede, se salta con el botón.
+  if (await capa.count()) await p.locator(".intro-saltar").click({ timeout: 2000 }).catch(() => {});
+  await capa.waitFor({ state: "detached", timeout: 5000 });
+  await p.reload();
+  await p.waitForTimeout(500);
+  espera(await capa.count() === 0, "se volvió a mostrar en la misma sesión");
+  await ctx.close();
+});
+
 await prueba("sin errores en la consola", async () => {
   espera(relevantes.length === 0, relevantes.join("\n"));
 });
