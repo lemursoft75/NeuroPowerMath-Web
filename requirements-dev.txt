@@ -1,0 +1,4 @@
+# Mismas versiones que usa Pyodide 314.0.8 en el navegador
+sympy==1.14.0
+mpmath==1.4.1
+pytest>=8.0

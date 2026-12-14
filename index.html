@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neuro Power Math · Calculadora simbólica y de ingeniería</title>
+  <meta name="description" content="Cálculo simbólico verificado en el navegador: derivadas, integrales, ecuaciones, ecuaciones diferenciales, gráficas y módulos de ingeniería. Sin instalar nada.">
+  <meta name="theme-color" content="#14110f">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="css/estilos.css?v=1.0.0">
+  <script>
+    // Tema guardado (antes de pintar para evitar parpadeo)
+    const tema = localStorage.getItem("npm-tema");
+    if (tema) document.documentElement.dataset.tema = tema;
+  </script>
+  <script type="module" src="js/app.js?v=1.0.0"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <button id="boton-menu" class="boton-icono solo-movil" type="button" aria-label="Abrir menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="marca" href="#/integrar">
+      <img src="assets/logo-192.jpg" alt="" width="36" height="36">
+      <span><strong>Neuro Power Math</strong><small>by Xibalba Tech</small></span>
+    </a>
+    <div id="estado-motor" class="estado" data-estado="cargando" role="status">
+      <span class="punto" aria-hidden="true"></span><span class="estado-texto">Iniciando…</span>
+    </div>
+    <button id="boton-tema" class="boton-icono" type="button" aria-label="Cambiar tema claro/oscuro" title="Tema claro/oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </header>
+
+  <div class="disposicion">
+    <nav id="menu" aria-label="Herramientas"></nav>
+    <main id="contenido" tabindex="-1">
+      <p class="cargando">Cargando…</p>
+    </main>
+  </div>
+
+  <footer class="pie">
+    Cálculos con <a href="https://www.sympy.org/es/" target="_blank" rel="noopener">SymPy</a> ejecutándose en tu
+    navegador con <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a>: tus datos no salen de tu equipo.
+    Los módulos de ingeniería son de uso educativo.
+  </footer>
+
+  <div id="notificacion" role="status" aria-live="polite"></div>
+
+  <noscript><p class="aviso aviso-error">Esta calculadora necesita JavaScript.</p></noscript>
+
+  <template id="plantilla-ayuda">
+    <header class="encabezado-herramienta">
+      <h1>Ayuda y sintaxis</h1>
+      <p>Escribe como en tu cuaderno. Debajo de cada campo verás cómo se interpretó tu expresión antes de calcular.</p>
+    </header>
+    <section class="tarjeta">
+      <h2>Cómo escribir</h2>
+      <table class="tabla tabla-ayuda">
+        <thead><tr><th>Quieres</th><th>Escribe</th><th>Se interpreta</th></tr></thead>
+        <tbody>
+          <tr><td>Potencias</td><td><code>3x^2</code> o <code>3*x**2</code></td><td data-tex="3x^2"></td></tr>
+          <tr><td>Multiplicación</td><td><code>2x(x+1)</code>, <code>x*y</code></td><td data-tex="2x(x+1),\ xy"></td></tr>
+          <tr><td>Fracciones</td><td><code>(x+1)/(x-2)</code></td><td data-tex="\frac{x+1}{x-2}"></td></tr>
+          <tr><td>Raíces</td><td><code>sqrt(x)</code>, <code>√x</code>, <code>cbrt(x)</code>, <code>root(x, 5)</code></td><td data-tex="\sqrt{x},\ \sqrt[3]{x},\ \sqrt[5]{x}"></td></tr>
+          <tr><td>Trigonométricas</td><td><code>sen(x)</code> o <code>sin(x)</code>, <code>cos</code>, <code>tan</code>, <code>sec</code>, <code>arctan</code></td><td data-tex="\sin x,\ \arctan x"></td></tr>
+          <tr><td>Logaritmo natural</td><td><code>ln(x)</code> o <code>log(x)</code></td><td data-tex="\ln x"></td></tr>
+          <tr><td>Logaritmo base 10</td><td><code>log10(x)</code></td><td data-tex="\log_{10} x"></td></tr>
+          <tr><td>Exponencial, π, i</td><td><code>e^x</code>, <code>pi</code> o <code>π</code>, <code>i</code></td><td data-tex="e^x,\ \pi,\ i"></td></tr>
+          <tr><td>Valor absoluto</td><td><code>|x - 1|</code> o <code>abs(x - 1)</code></td><td data-tex="|x-1|"></td></tr>
+          <tr><td>Infinito (límites)</td><td><code>oo</code></td><td data-tex="\infty"></td></tr>
+          <tr><td>Ecuación</td><td><code>x^2 - 4 = 0</code></td><td data-tex="x^2-4=0"></td></tr>
+          <tr><td>Sistema</td><td><code>2x + 3y = 12; x - y = 2</code></td><td data-tex="\begin{cases}2x+3y=12\\x-y=2\end{cases}"></td></tr>
+          <tr><td>Ecuación diferencial</td><td><code>y'' + 4y = 0</code></td><td data-tex="y''+4y=0"></td></tr>
+        </tbody>
+      </table>
+      <p class="nota">Escribe <code>x*y</code> (no <code>xy</code>) para multiplicar variables. Las variables disponibles son x, y, z y t.</p>
+    </section>
+    <section class="tarjeta">
+      <h2>¿Por qué confiar en los resultados?</h2>
+      <ul class="lista">
+        <li><strong>Cálculo exacto:</strong> se usa SymPy, un sistema de álgebra computacional; los resultados son simbólicos, no aproximaciones, salvo que se indique.</li>
+        <li><strong>Verificación automática:</strong> cada integral se comprueba derivándola; cada solución de una ecuación se sustituye; cada ecuación diferencial se comprueba con <code>checkodesol</code>. Si algo no se pudo verificar, se dice con un aviso rojo.</li>
+        <li><strong>Integrales impropias:</strong> se detectan singularidades en el intervalo y se indica si la integral converge o diverge.</li>
+        <li><strong>Pruebas públicas:</strong> el código incluye más de 100 pruebas automáticas con resultados de referencia de libros de texto.</li>
+        <li><strong>Privacidad:</strong> todo se calcula en tu navegador; nada se envía a un servidor. El historial se guarda solo en tu equipo.</li>
+      </ul>
+    </section>
+    <section class="tarjeta">
+      <h2>Atajos</h2>
+      <ul class="lista">
+        <li><kbd>Enter</kbd> calcula. <kbd>Esc</kbd> cancela un cálculo largo (se cancela solo a los 45 s).</li>
+        <li><strong>Copiar enlace</strong> genera un link con tus datos: ideal para que un profesor comparta ejercicios.</li>
+        <li><strong>Copiar LaTeX</strong> copia el resultado para pegarlo en Overleaf, Word o tus apuntes.</li>
+        <li><strong>Imprimir / PDF</strong> exporta el procedimiento.</li>
+      </ul>
+    </section>
+  </template>
+</body>
+</html>

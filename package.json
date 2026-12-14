@@ -1,0 +1,13 @@
+{
+  "name": "neuropowermath-web",
+  "private": true,
+  "description": "Neuro Power Math: calculadora simbólica y de ingeniería en el navegador",
+  "type": "module",
+  "scripts": {
+    "servir": "python3 -m http.server 8000",
+    "e2e": "node e2e/navegador.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

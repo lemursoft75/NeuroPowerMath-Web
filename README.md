@@ -1,0 +1,80 @@
+# Neuro Power Math — versión web
+
+**Calculadora simbólica y de ingeniería que funciona en el navegador.** No hay nada que instalar: se abre un
+enlace y funciona en computadoras de laboratorio, tabletas y celulares.
+
+by **Xibalba Tech**
+
+## Qué hace
+
+| Área | Herramientas |
+|---|---|
+| Cálculo | Derivadas (orden *n* y parciales), integral indefinida con técnica y pasos, integral definida (detecta impropias), integral doble en regiones generales, sólidos de revolución (discos y arandelas), límites, series de Taylor, revisión de primitivas |
+| Álgebra | Ecuaciones (reales, complejas y numéricas), sistemas de *n* ecuaciones (forma matricial y Cramer), evaluación con precisión arbitraria |
+| Ecuaciones diferenciales | Solución general o con condiciones iniciales, clasificación del método, ecuación característica |
+| Gráficas | Hasta 6 funciones, zoom interactivo, superficies 3D |
+| Eléctrica | Resistencias, ley de Ohm, Y↔Δ, divisor de voltaje, conductor y termomagnético (NOM-001-SEDE) |
+| Mecánica | Presión hidrostática, trabajo isobárico, movimiento circular, momento de una fuerza |
+| Civil | Reacciones en viga simplemente apoyada, inercia de sección rectangular, carga equivalente, unidades de fuerza |
+| Economía y finanzas | Pronóstico por regresión, interés compuesto, VPN/TIR/recuperación, amortización, punto de equilibrio, costo marginal |
+
+Además: vista previa de la fórmula mientras escribes, teclado matemático, **Copiar LaTeX**, **Copiar enlace**
+(para compartir un ejercicio con sus datos), **Imprimir / PDF**, historial local y tema claro/oscuro.
+
+## Por qué es confiable
+
+- **Cálculo exacto con [SymPy](https://www.sympy.org/)**, el sistema de álgebra computacional de Python.
+- **Todo se verifica:** las integrales se derivan de vuelta, las soluciones se sustituyen y las ecuaciones
+  diferenciales se comprueban con `checkodesol`. Si algo no se puede verificar, la app lo dice con un aviso.
+- **Detecta casos delicados:** integrales impropias divergentes, raíces complejas, funciones sin primitiva
+  elemental (erf, Si…), límites laterales distintos.
+- **Pruebas automáticas:** 101 pruebas del núcleo con resultados de referencia y una prueba de punta a punta en
+  Chromium que carga Pyodide real, en cada cambio (GitHub Actions).
+- **Entrada segura:** las expresiones se validan con lista blanca; no se puede ejecutar código.
+- **Privacidad:** todo corre en el navegador del usuario. No hay servidor ni cuentas; el historial queda en el
+  equipo.
+
+## Arquitectura
+
+```
+index.html, css/, js/      Interfaz (JavaScript sin dependencias de compilación)
+  js/worker.js             Web Worker que ejecuta Python con Pyodide (la página nunca se congela)
+  js/motor.js              Envía cálculos al worker; los cancela a los 45 s o con Esc
+py/api.py                  Operaciones que usa la interfaz (devuelven JSON con LaTeX)
+py/nucleo/                 Motor matemático en Python: parser seguro, cálculo, pasos, ingeniería
+tests/                     Pruebas del núcleo (pytest)
+e2e/navegador.mjs          Prueba de punta a punta en Chromium
+```
+
+Bibliotecas cargadas desde jsDelivr con versión fija: Pyodide 314.0.8 (Python 3.14, SymPy 1.14), KaTeX 0.16.22 y
+Plotly 3.3.1. La primera visita descarga unos 20–25 MB (sobre todo Python y SymPy); después quedan en la caché del navegador y la app inicia en pocos segundos.
+
+## Desarrollo
+
+```bash
+# Servir la app localmente
+python3 -m http.server 8000      # y abrir http://localhost:8000
+
+# Pruebas del núcleo
+pip install -r requirements-dev.txt
+python -m pytest -q
+
+# Prueba de punta a punta (Chromium)
+npm install && npx playwright install chromium
+node e2e/navegador.mjs
+```
+
+Para agregar un módulo de ingeniería basta con escribir la función y registrarla en `MODULOS` dentro de
+`py/nucleo/ingenieria.py`: la interfaz dibuja el formulario sola.
+
+## Publicación
+
+El flujo `.github/workflows/pages.yml` publica el sitio en GitHub Pages en cada push a `main`.
+Para activarlo: **Settings → Pages → Source: GitHub Actions**. En repositorios privados, GitHub Pages requiere un
+plan de pago (GitHub Pro, Team o Enterprise); con un repositorio público es gratis.
+
+## Aviso
+
+Los módulos de ingeniería son de uso educativo. La selección de conductores y protecciones usa la
+NOM-001-SEDE-2012 (Tabla 310-15(b)(16) y art. 240-4(d)) con supuestos simplificados; un proyecto real debe
+validarlo un profesional con la norma vigente.

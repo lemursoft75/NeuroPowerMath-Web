@@ -1,0 +1,215 @@
+// Prueba de punta a punta en Chromium: carga la app, calcula en cada tipo de
+// herramienta y falla si hay errores en la consola.
+//
+//   node e2e/navegador.mjs                    -> usa la CDN real (CI)
+//   CDN_LOCAL=/ruta node e2e/navegador.mjs    -> sirve las bibliotecas desde copias locales
+//   CAPTURAS=/ruta  -> guarda capturas de pantalla
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".py": "text/plain", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
+  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/zip", ".woff2": "font/woff2" };
+
+const servidor = createServer(async (req, res) => {
+  const ruta = join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
+  try {
+    const archivo = (await stat(ruta)).isDirectory() ? join(ruta, "index.html") : ruta;
+    res.writeHead(200, { "content-type": TIPOS[extname(archivo)] || "application/octet-stream" });
+    res.end(await readFile(archivo));
+  } catch {
+    res.writeHead(404).end("no encontrado");
+  }
+}).listen(0);
+const BASE = `http://127.0.0.1:${servidor.address().port}/`;
+
+const navegador = await chromium.launch();
+const contexto = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
+
+if (process.env.CDN_LOCAL) {
+  const local = process.env.CDN_LOCAL;
+  await contexto.route("https://cdn.jsdelivr.net/**", async (ruta) => {
+    const url = new URL(ruta.request().url());
+    let archivo = null;
+    let m;
+    if ((m = url.pathname.match(/^\/pyodide\/v[^/]+\/full\/(.+)$/))) {
+      archivo = m[1].endsWith(".whl") ? join(local, "wheels", m[1]) : join(local, "pyodide", m[1]);
+    } else if ((m = url.pathname.match(/^\/npm\/katex@[^/]+\/dist\/(.+)$/))) {
+      archivo = join(local, "katex", m[1]);
+    } else if (url.pathname.includes("plotly")) {
+      archivo = join(local, "plotly.min.js");
+    }
+    if (!archivo) return ruta.abort();
+    try {
+      await ruta.fulfill({ body: await readFile(archivo), contentType: TIPOS[extname(archivo)] || "application/octet-stream",
+        headers: { "access-control-allow-origin": "*" } });
+    } catch {
+      await ruta.fulfill({ status: 404, body: "", headers: { "access-control-allow-origin": "*" } });
+    }
+  });
+}
+
+const pagina = await contexto.newPage();
+const errores = [];
+pagina.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
+pagina.on("pageerror", (e) => errores.push(String(e)));
+
+let fallos = 0;
+async function prueba(nombre, fn) {
+  const inicio = Date.now();
+  try {
+    await fn();
+    console.log(`✓ ${nombre} (${((Date.now() - inicio) / 1000).toFixed(1)} s)`);
+  } catch (e) {
+    fallos += 1;
+    console.log(`✗ ${nombre}\n   ${String(e.message).split("\n").slice(0, 4).join("\n   ")}`);
+  }
+}
+
+async function captura(nombre) {
+  if (process.env.CAPTURAS) await pagina.screenshot({ path: join(process.env.CAPTURAS, `${nombre}.png`), fullPage: true });
+}
+
+async function calcularCon(herramienta, valores) {
+  await pagina.goto(`${BASE}#/${herramienta}`);
+  await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  for (const [campo, valor] of Object.entries(valores)) {
+    const el = pagina.locator(`#campo-${campo}`);
+    if (await el.evaluate((e) => e.tagName === "SELECT")) await el.selectOption(valor);
+    else await el.fill(valor);
+  }
+  await pagina.click("#boton-calcular");
+  await pagina.locator("#resultado .resultado, #resultado .aviso-error").first().waitFor({ timeout: 60000 });
+  return (await pagina.locator("#resultado").innerText());
+}
+
+function espera(cond, mensaje) {
+  if (!cond) throw new Error(mensaje);
+}
+
+await prueba("carga el motor de Python", async () => {
+  await pagina.goto(BASE);
+  await pagina.locator('#estado-motor[data-estado="listo"]').waitFor({ timeout: 240000 });
+  await pagina.locator('#menu a[data-id="mod-viga"]').waitFor({ timeout: 10000 });
+});
+
+await prueba("vista previa en vivo con KaTeX", async () => {
+  await pagina.goto(`${BASE}#/integrar`);
+  await pagina.fill("#campo-expr", "3x^2 + sen(x)/√x");
+  await pagina.locator(".vista-previa .katex").waitFor({ timeout: 10000 });
+  await pagina.fill("#campo-expr", "__import__('os')");
+  await pagina.locator(".vista-previa.error").waitFor({ timeout: 10000 });
+});
+
+await prueba("integral por sustitución verificada", async () => {
+  const t = await calcularCon("integrar", { expr: "4x^2/(1 - 8x^3)^4" });
+  espera(t.includes("Verificado"), "falta la verificación");
+  espera(t.includes("Sustitución"), "falta la técnica");
+  espera(await pagina.locator("#resultado .katex").count() > 2, "no se renderizó LaTeX");
+  await captura("integral");
+});
+
+await prueba("integral impropia divergente", async () => {
+  const t = await calcularCon("definida", { expr: "1/x", a: "-1", b: "1" });
+  espera(t.includes("DIVERGE"), "no avisó la divergencia");
+  await pagina.locator("#resultado .grafica .main-svg").first().waitFor({ timeout: 30000 });
+});
+
+await prueba("ecuación diferencial con condiciones iniciales y gráfica", async () => {
+  const t = await calcularCon("edo", { expr: "y'' + 4y = 0", condiciones: "y(0)=1, y'(0)=0" });
+  espera(t.includes("checkodesol"), "no se verificó");
+  await pagina.locator("#resultado .grafica .main-svg").first().waitFor({ timeout: 30000 });
+  await captura("edo");
+});
+
+await prueba("integral doble con gráfica 3D", async () => {
+  const t = await calcularCon("doble", { expr: "x y", orden: "dydx", x_a: "0", x_b: "1", y_a: "0", y_b: "x" });
+  espera(t.includes("Fubini"), "faltan los pasos");
+  await pagina.locator("#resultado .grafica .gl-container").first().waitFor({ state: "attached", timeout: 30000 });
+});
+
+await prueba("sólido de revolución", async () => {
+  const t = await calcularCon("solido", { expr: "√x", a: "0", b: "4" });
+  espera(t.includes("discos"), "falta el método");
+  await captura("solido");
+});
+
+await prueba("sistema de ecuaciones", async () => {
+  const t = await calcularCon("sistema", { expr: "x + y + z = 6; x - y = 0; 2z = 4" });
+  espera(t.includes("Cramer"), "falta Cramer");
+});
+
+await prueba("módulo de ingeniería: viga", async () => {
+  const t = await calcularCon("mod-viga", { longitud: "4", puntuales: "10@2", distribuidas: "" });
+  espera(/Reacción en A[^\n]*\n?\s*5/.test(t), `reacción incorrecta: ${t.slice(0, 200)}`);
+  await captura("viga");
+});
+
+await prueba("enlace compartido calcula automáticamente", async () => {
+  await pagina.goto(`${BASE}#/limite?expr=sin(x)%2Fx&punto=0`);
+  await pagina.reload();
+  await pagina.locator("#resultado .resultado").waitFor({ timeout: 240000 });
+  espera((await pagina.locator("#resultado").innerText()).includes("Límite"), "no calculó el límite");
+});
+
+await prueba("cancelar un cálculo reinicia el motor", async () => {
+  await pagina.goto(`${BASE}#/integrar`);
+  await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  await pagina.fill("#campo-expr", "x^20 e^(x^3) sen(x)^9 / (1 + x^4 + x^7)");
+  await pagina.click("#boton-calcular");
+  await pagina.locator(".calculando").waitFor({ timeout: 5000 });
+  await pagina.keyboard.press("Escape");
+  await pagina.locator("#resultado .aviso-error").waitFor({ timeout: 5000 });
+  espera((await pagina.locator("#resultado").innerText()).includes("cancelado"), "no informó la cancelación");
+  await pagina.locator('#estado-motor[data-estado="listo"]').waitFor({ timeout: 240000 });
+});
+
+await prueba("historial", async () => {
+  await pagina.goto(`${BASE}#/historial`);
+  espera(await pagina.locator(".historial li").count() >= 3, "el historial no guardó cálculos");
+});
+
+await prueba("vista móvil y tema oscuro", async () => {
+  await pagina.setViewportSize({ width: 390, height: 844 });
+  await pagina.emulateMedia({ colorScheme: "dark" });
+  await calcularCon("derivar", { expr: "x^2 sen(x)" });
+  // El botón de menú debe ser el elemento que recibe el toque en su posición
+  const arriba = await pagina.evaluate(() => {
+    const r = document.querySelector("#boton-menu").getBoundingClientRect();
+    const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return el?.closest("#boton-menu") ? "boton-menu" : `${el?.tagName}#${el?.id}.${el?.className}`;
+  });
+  espera(arriba === "boton-menu", `el botón de menú está tapado por ${arriba}`);
+  // force: ya se comprobó arriba que el botón es el elemento visible en esa posición;
+  // evita la espera de "estabilidad" de Playwright, que a veces no termina en Chromium headless.
+  await pagina.click("#boton-menu", { force: true });
+  await pagina.locator("#menu").evaluate((m) => new Promise((ok) => setTimeout(ok, 300)));
+  espera(await pagina.evaluate(() => document.body.classList.contains("menu-abierto")), "el menú no se abrió");
+  const solape = await pagina.evaluate(() =>
+    document.querySelector("#menu").getBoundingClientRect().top - document.querySelector(".barra").getBoundingClientRect().bottom);
+  espera(solape >= -1, `el menú tapa la barra superior (${solape}px)`);
+  await captura("movil-menu");
+  await pagina.click("#boton-menu", { force: true });
+  await pagina.waitForTimeout(300);
+  espera(!(await pagina.evaluate(() => document.body.classList.contains("menu-abierto"))), "el menú no se cerró");
+  await captura("movil-derivada");
+  await pagina.setViewportSize({ width: 1280, height: 900 });
+  await pagina.emulateMedia({ colorScheme: "light" });
+});
+
+const relevantes = errores.filter((e) => !/favicon|ERR_ABORTED/.test(e));
+await prueba("sin errores en la consola", async () => {
+  espera(relevantes.length === 0, relevantes.join("\n"));
+});
+
+await navegador.close();
+servidor.close();
+console.log(fallos ? `\n${fallos} prueba(s) fallaron` : "\nTodas las pruebas de navegador pasaron");
+process.exit(fallos ? 1 : 0);
