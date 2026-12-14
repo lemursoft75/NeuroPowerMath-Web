@@ -1,4 +1,4 @@
-# Mismas versiones que usa Pyodide 314.0.8 en el navegador
+# sympy igual que Pyodide 314.0.8; mpmath 1.3.0 porque pip exige <1.4 (Pyodide trae 1.4.1)
 sympy==1.14.0
-mpmath==1.4.1
+mpmath==1.3.0
 pytest>=8.0
