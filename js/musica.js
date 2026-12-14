@@ -1,7 +1,8 @@
 // Música de fondo: arranca cuando aparece la calculadora (al cerrar la cinemática)
 // y se puede silenciar con el botón de la barra. La preferencia se recuerda.
-// Los navegadores solo dejan sonar audio tras un gesto (toque, clic o tecla):
-// si aún no lo hubo, la música empieza con el primer toque en la página.
+// Suena por defecto: el toque de la portada «Iniciar» (js/intro.js) desbloquea el
+// audio. Si no hubo portada (recarga en la misma sesión) y el navegador lo bloquea,
+// la música empieza con el primer toque en la página.
 
 const CLAVE = "npm-musica";
 const VOLUMEN = 0.55;
@@ -10,11 +11,12 @@ const ICONO_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 export function iniciarMusica(boton) {
   if (!boton) return;
-  const audio = new Audio();
+  // Si hubo portada, se usa el audio que ya desbloqueó el toque de «Iniciar»
+  const audio = window.npmMusica || new Audio();
   audio.loop = true;
   audio.preload = "none";
   audio.volume = VOLUMEN;
-  let fuenteLista = false;
+  let fuenteLista = Boolean(audio.src);
   let quiereSonar = false;          // la calculadora ya está visible
   const activada = () => localStorage.getItem(CLAVE) !== "no";
 
@@ -30,6 +32,8 @@ export function iniciarMusica(boton) {
   function tocar() {
     if (!activada() || !quiereSonar || document.hidden) return;
     if (!fuenteLista) { audio.src = "assets/musica.mp3"; fuenteLista = true; }
+    audio.dataset.sonando = "1";   // que el desbloqueo de la portada no la pause
+    audio.muted = false;
     audio.play().then(pintar).catch(() => esperarGesto());
   }
 
@@ -50,6 +54,7 @@ export function iniciarMusica(boton) {
   boton.addEventListener("click", () => {
     if (activada()) {
       localStorage.setItem(CLAVE, "no");
+      delete audio.dataset.sonando;
       audio.pause();
     } else {
       localStorage.removeItem(CLAVE);
@@ -63,7 +68,7 @@ export function iniciarMusica(boton) {
 
   // En segundo plano no suena; al volver, sigue donde iba
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) audio.pause();
+    if (document.hidden) { delete audio.dataset.sonando; audio.pause(); }
     else tocar();
   });
 

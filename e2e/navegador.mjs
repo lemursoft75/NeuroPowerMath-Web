@@ -253,22 +253,29 @@ await prueba("cinemática de bienvenida: aparece, se puede saltar y no se repite
   const capa = p.locator("#intro");
   const musica = p.locator("#boton-musica");
   await capa.waitFor({ timeout: 5000 });
+  // Portada «Iniciar»: su toque desbloquea el sonido (la música queda activada por defecto)
+  await p.locator(".intro-iniciar").click();
   const tipo = await p.locator("#intro video source").getAttribute("type");
   espera(tipo === "video/mp4", "falta el video");
   // El Chromium de Playwright no trae H.264: si el video no se puede reproducir
   // la capa debe cerrarse sola; si se puede, se salta con el botón.
   if (await capa.count()) await p.locator(".intro-saltar").click({ timeout: 2000 }).catch(() => {});
   await capa.waitFor({ state: "detached", timeout: 5000 });
+  // Música activada por defecto: suena sin más toques gracias a «Iniciar»
+  const sonando = () => p.waitForFunction(() => document.querySelector("#boton-musica").classList.contains("sonando"),
+    null, { timeout: 5000 });
+  espera(await musica.getAttribute("aria-pressed") === "true", "la música no está activada por defecto");
+  await sonando();
+  // Al recargar en la misma sesión no hay portada; la música sigue con el primer toque
   await p.reload();
   await p.waitForTimeout(500);
   espera(await capa.count() === 0, "se volvió a mostrar en la misma sesión");
-  // Música: activada por defecto, arranca con el primer toque y se silencia con el botón
-  espera(await musica.getAttribute("aria-pressed") === "true", "la música no está activada por defecto");
   await p.locator("main").click();
-  await p.waitForFunction(() => document.querySelector("#boton-musica").classList.contains("sonando"), null, { timeout: 5000 });
+  await sonando();
+  // Se silencia con el botón y se recuerda
   await musica.click();
   espera(await musica.getAttribute("aria-pressed") === "false", "no se pudo silenciar");
-  espera(!(await musica.evaluate((b) => b.classList.contains("sonando"))), "sigue sonando");
+  espera(!(await musica.evaluate((x) => x.classList.contains("sonando"))), "sigue sonando");
   await p.reload();
   espera(await musica.getAttribute("aria-pressed") === "false", "no recordó que se silenció");
   await ctx.close();
