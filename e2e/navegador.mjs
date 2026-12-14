@@ -304,6 +304,11 @@ await prueba("festejo al tener resultado y botón Salir", async () => {
   await captura("festejo-movil");
   await pagina.locator(".festejo-cerrar").click();
   await pagina.locator("#festejo.visible").waitFor({ state: "detached", timeout: 3000 });
+  // «Limpiar» también quita el recuadro
+  await pagina.click("#boton-calcular");
+  await caja.waitFor({ timeout: 60000 });
+  await pagina.locator("button", { hasText: "Limpiar" }).click();
+  await pagina.locator("#festejo.visible").waitFor({ state: "detached", timeout: 3000 });
   await pagina.evaluate(() => localStorage.setItem("npm-festejo", "no"));
   // Salir: pantalla de despedida y volver a entrar
   await pagina.click("#boton-menu", { force: true });

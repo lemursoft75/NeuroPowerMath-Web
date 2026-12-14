@@ -71,6 +71,17 @@ node e2e/navegador.mjs
 Para agregar un módulo de ingeniería basta con escribir la función y registrarla en `MODULOS` dentro de
 `py/nucleo/ingenieria.py`: la interfaz dibuja el formulario sola.
 
+## Publicar una versión nueva
+
+Antes de subir cambios de JavaScript o CSS, sube el número de versión:
+
+```bash
+python tools/version.py 1.3.4
+```
+
+Así cada archivo se pide con una URL nueva (`?v=1.3.4`) y los teléfonos no siguen usando copias viejas
+guardadas en caché. Una prueba (`tests/test_version.py`) falla si algún archivo queda sin versión.
+
 ## Publicación
 
 El flujo `.github/workflows/pages.yml` publica el sitio en GitHub Pages en cada push a `main`.

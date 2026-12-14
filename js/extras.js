@@ -31,6 +31,14 @@ export function festejar() {
   video.play().then(mostrar).catch(() => caja.classList.remove("visible"));
 }
 
+/** Quita el recuadro de festejo (al pulsar Limpiar, elegir un ejemplo o cambiar de herramienta). */
+export function ocultarFestejo() {
+  const caja = document.getElementById("festejo");
+  if (!caja) return;
+  caja.classList.remove("visible");
+  caja.querySelector("video")?.pause();
+}
+
 /** «Salir»: detiene la música, cierra la sesión y muestra la pantalla de despedida. */
 export function salir() {
   window.npmMusicaControl?.detener();

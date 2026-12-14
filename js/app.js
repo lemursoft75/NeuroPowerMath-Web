@@ -1,9 +1,9 @@
 // Interfaz de Neuro Power Math.
-import { GRUPOS, HERRAMIENTAS, TECLADO } from "./herramientas.js";
-import { Motor } from "./motor.js";
-import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js";
-import { iniciarMusica } from "./musica.js";
-import { festejar, salir } from "./extras.js";
+import { GRUPOS, HERRAMIENTAS, TECLADO } from "./herramientas.js?v=1.3.3";
+import { Motor } from "./motor.js?v=1.3.3";
+import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.3.3";
+import { iniciarMusica } from "./musica.js?v=1.3.3";
+import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.3.3";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {
@@ -175,6 +175,7 @@ function navegar() {
 
 function mostrarHerramienta(h, valores = {}) {
   estado.herramienta = h;
+  ocultarFestejo();   // «Limpiar» y cambiar de herramienta también quitan el recuadro
   marcarActivo();
   document.title = `${h.titulo} · Neuro Power Math`;
   const formulario = crear("form", { class: "formulario", novalidate: true, onsubmit: (e) => { e.preventDefault(); calcular({ festejo: true }); } });
@@ -233,7 +234,7 @@ function mostrarHerramienta(h, valores = {}) {
       onclick: () => {
         rellenar(ej);
         $("#resultado").replaceChildren();
-        document.getElementById("festejo")?.classList.remove("visible");
+        ocultarFestejo();
         $("#boton-calcular").focus({ preventScroll: true });
         $("#boton-calcular").scrollIntoView({ block: "nearest", behavior: "smooth" });
       },
