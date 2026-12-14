@@ -78,3 +78,9 @@ plan de pago (GitHub Pro, Team o Enterprise); con un repositorio público es gra
 Los módulos de ingeniería son de uso educativo. La selección de conductores y protecciones usa la
 NOM-001-SEDE-2012 (Tabla 310-15(b)(16) y art. 240-4(d)) con supuestos simplificados; un proyecto real debe
 validarlo un profesional con la norma vigente.
+
+## Licencia
+
+Código bajo licencia [MIT](LICENSE) © 2026 Xibalba Tech: puedes usarlo, modificarlo y redistribuirlo, siempre que conserves el aviso de copyright y la licencia.
+
+Las bibliotecas que la app carga desde la CDN conservan sus propias licencias: Pyodide (MPL-2.0), SymPy (BSD-3), mpmath (BSD-3), KaTeX (MIT) y Plotly.js (MIT).
