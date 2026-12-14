@@ -1,0 +1,12 @@
+// Copia de la app en Cloudflare (Workers con archivos estáticos).
+// Se usa si en el panel de Cloudflare se creó un "Worker" conectado a GitHub:
+//   Build command:  bash tools/construir_sitio.sh
+//   Deploy command: npx wrangler deploy
+// El nombre debe coincidir con el del proyecto en el panel.
+{
+  "name": "neuropowermath",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./_site"
+  }
+}
