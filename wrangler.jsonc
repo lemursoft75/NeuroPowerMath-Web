@@ -4,7 +4,7 @@
 //   Deploy command: npx wrangler deploy
 // El nombre debe coincidir con el del proyecto en el panel.
 {
-  "name": "neuropowermath",
+  "name": "neuropowermath-web",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./_site"
