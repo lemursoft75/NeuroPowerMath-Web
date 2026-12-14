@@ -285,11 +285,19 @@ await prueba("cinemática de bienvenida: aparece, se puede saltar y no se repite
 await prueba("festejo al tener resultado y botón Salir", async () => {
   await pagina.evaluate(() => localStorage.removeItem("npm-festejo"));
   await pagina.setViewportSize({ width: 390, height: 844 });
+  // Con un ejemplo no sale: solo al pulsar «Calcular»
+  await pagina.goto(`${BASE}#/derivar`);
+  await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  await pagina.locator(".ejemplos .chip").first().click();
+  await pagina.locator("#resultado .resultado").waitFor({ timeout: 60000 });
+  await pagina.waitForTimeout(800);
+  espera(await pagina.locator("#festejo.visible").count() === 0, "salió el festejo sin pulsar Calcular");
   await calcularCon("derivar", { expr: "x^3" });
   const caja = pagina.locator("#festejo.visible");
   await caja.waitFor({ timeout: 5000 });
   const r = await caja.boundingBox();
   espera(r.x + r.width > 360 && r.y < 160, `el recuadro no está arriba a la derecha: ${JSON.stringify(r)}`);
+  espera(r.width >= 200, `el recuadro es muy pequeño: ${r.width}px`);
   await captura("festejo-movil");
   await pagina.locator(".festejo-cerrar").click();
   await pagina.locator("#festejo.visible").waitFor({ state: "detached", timeout: 3000 });

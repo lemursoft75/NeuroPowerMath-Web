@@ -177,7 +177,7 @@ function mostrarHerramienta(h, valores = {}) {
   estado.herramienta = h;
   marcarActivo();
   document.title = `${h.titulo} · Neuro Power Math`;
-  const formulario = crear("form", { class: "formulario", novalidate: true, onsubmit: (e) => { e.preventDefault(); calcular(); } });
+  const formulario = crear("form", { class: "formulario", novalidate: true, onsubmit: (e) => { e.preventDefault(); calcular({ festejo: true }); } });
 
   const filaCorta = crear("div", { class: "fila-corta" });
   for (const c of h.campos) {
@@ -339,7 +339,8 @@ function refrescarVistasPrevias() {
 // Cálculo y resultados
 // ---------------------------------------------------------------------------
 
-async function calcular() {
+// festejo: solo cuando la persona pulsa «Calcular» (no con ejemplos ni enlaces compartidos)
+async function calcular({ festejo = false } = {}) {
   const h = estado.herramienta;
   if (!h || !motor.listo) return;
   const valores = valoresFormulario();
@@ -356,7 +357,7 @@ async function calcular() {
   mostrarResultado(r);
   if (r.ok) {
     guardarHistorial(h, valores, r);
-    festejar();
+    if (festejo) festejar();
   }
   history.replaceState(null, "", `#/${h.id}?${new URLSearchParams(
     Object.fromEntries(Object.entries(valores).filter(([, v]) => v !== "")))}`);
