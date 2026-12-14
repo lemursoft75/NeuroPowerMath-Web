@@ -229,7 +229,14 @@ function mostrarHerramienta(h, valores = {}) {
     h.ejemplos.map((ej) => crear("button", {
       type: "button", class: "chip",
       texto: h.op === "modulo" ? "Cargar valores de ejemplo" : (ej.expr ?? ej.f1 ?? Object.values(ej)[0]),
-      onclick: () => { rellenar(ej); calcular(); },
+      // Un ejemplo solo llena los campos: se resuelve cuando la persona pulsa «Calcular»
+      onclick: () => {
+        rellenar(ej);
+        $("#resultado").replaceChildren();
+        document.getElementById("festejo")?.classList.remove("visible");
+        $("#boton-calcular").focus({ preventScroll: true });
+        $("#boton-calcular").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      },
     }))) : null;
 
   $("#contenido").replaceChildren(

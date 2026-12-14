@@ -285,14 +285,17 @@ await prueba("cinemática de bienvenida: aparece, se puede saltar y no se repite
 await prueba("festejo al tener resultado y botón Salir", async () => {
   await pagina.evaluate(() => localStorage.removeItem("npm-festejo"));
   await pagina.setViewportSize({ width: 390, height: 844 });
-  // Con un ejemplo no sale: solo al pulsar «Calcular»
+  // Un ejemplo solo llena el campo: no calcula ni festeja hasta pulsar «Calcular»
   await pagina.goto(`${BASE}#/derivar`);
   await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
-  await pagina.locator(".ejemplos .chip").first().click();
-  await pagina.locator("#resultado .resultado").waitFor({ timeout: 60000 });
-  await pagina.waitForTimeout(800);
+  const chip = pagina.locator(".ejemplos .chip").first();
+  await chip.click();
+  await pagina.waitForTimeout(1200);
+  espera(await pagina.inputValue("#campo-expr") === (await chip.innerText()).trim(), "el ejemplo no llenó el campo");
+  espera(await pagina.locator("#resultado .resultado").count() === 0, "el ejemplo se calculó sin pulsar Calcular");
   espera(await pagina.locator("#festejo.visible").count() === 0, "salió el festejo sin pulsar Calcular");
-  await calcularCon("derivar", { expr: "x^3" });
+  await pagina.click("#boton-calcular");
+  await pagina.locator("#resultado .resultado").waitFor({ timeout: 60000 });
   const caja = pagina.locator("#festejo.visible");
   await caja.waitFor({ timeout: 5000 });
   const r = await caja.boundingBox();
