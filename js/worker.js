@@ -1,7 +1,7 @@
 // Web Worker: ejecuta Python (Pyodide + SymPy) fuera del hilo principal para
 // que la página nunca se congele. Si un cálculo excede el tiempo máximo, el
 // hilo principal termina este worker y crea otro.
-import { PYODIDE_URL, ARCHIVOS_PY, VERSION } from "./config.js?v=1.5.1";
+import { PYODIDE_URL, ARCHIVOS_PY, VERSION } from "./config.js?v=1.5.2";
 
 let api = null;
 

@@ -1,5 +1,5 @@
 // Gráficas interactivas con Plotly (se carga solo cuando hace falta).
-import { PLOTLY_URL } from "./config.js?v=1.5.1";
+import { PLOTLY_URL } from "./config.js?v=1.5.2";
 
 let cargaPlotly = null;
 

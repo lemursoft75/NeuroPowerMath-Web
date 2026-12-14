@@ -374,6 +374,29 @@ await prueba("la calculadora no adelanta el resultado antes de Calcular", async 
   await pagina.locator(".vista-previa.error").first().waitFor({ timeout: 10000 });
 });
 
+await prueba("al calcular, la pantalla baja hasta el resultado sin taparlo con Joch", async () => {
+  const ctx = await navegador.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(() => { localStorage.setItem("npm-intro", "no"); localStorage.setItem("npm-musica", "no"); });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}#/integrar`);
+  await p.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 240000 });
+  await p.fill("#campo-expr", "x cos(x)");
+  await p.click("#boton-calcular");
+  await p.locator("#resultado .resultado").first().waitFor({ timeout: 60000 });
+  await p.locator("#festejo.visible").waitFor({ timeout: 10000 });
+  await p.waitForTimeout(1500);
+  const r = await p.evaluate(() => ({
+    scroll: scrollY,
+    resultado: document.querySelector("#resultado").getBoundingClientRect().top,
+    caja: document.querySelector("#festejo").getBoundingClientRect().bottom,
+    alto: innerHeight,
+  }));
+  espera(r.scroll > 100, `la página no bajó (scrollY = ${r.scroll})`);
+  espera(r.resultado >= r.caja - 1, `el recuadro de Joch tapa el inicio del resultado (${r.resultado} < ${r.caja})`);
+  espera(r.resultado < r.alto * 0.6, `el resultado quedó muy abajo (${r.resultado} de ${r.alto})`);
+  await ctx.close();
+});
+
 await prueba("los ejemplos de Graficar funciones no marcan error", async () => {
   await pagina.goto(`${BASE}#/graficar`);
   await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });

@@ -1,9 +1,9 @@
 // Interfaz de Neuro Power Math.
-import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.1";
-import { Motor } from "./motor.js?v=1.5.1";
-import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.1";
-import { iniciarMusica } from "./musica.js?v=1.5.1";
-import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.1";
+import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.2";
+import { Motor } from "./motor.js?v=1.5.2";
+import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.2";
+import { iniciarMusica } from "./musica.js?v=1.5.2";
+import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.2";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {
@@ -394,6 +394,21 @@ function refrescarVistasPrevias() {
 // ---------------------------------------------------------------------------
 
 // festejo: solo cuando la persona pulsa «Calcular» (no con ejemplos ni enlaces compartidos)
+// Desplaza la página para que el resultado quede a la vista justo debajo del recuadro de Joch
+// (que está fijo arriba a la derecha) o, si no hay recuadro, debajo de la barra superior.
+function irAlResultado() {
+  requestAnimationFrame(() => {
+    const destino = $("#resultado");
+    if (!destino?.firstElementChild) return;
+    const caja = document.getElementById("festejo");
+    const barra = $(".barra")?.offsetHeight || 0;
+    const tope = caja ? caja.offsetTop + caja.offsetHeight : barra;
+    const y = destino.getBoundingClientRect().top + scrollY - tope - 12;
+    const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: Math.max(0, y), behavior: suave ? "smooth" : "auto" });
+  });
+}
+
 async function calcular({ festejo = false } = {}) {
   const h = estado.herramienta;
   if (!h || !motor.listo) return;
@@ -413,6 +428,8 @@ async function calcular({ festejo = false } = {}) {
     guardarHistorial(h, valores, r);
     if (festejo) festejar();
   }
+  // Al pulsar «Calcular», la pantalla baja sola hasta el resultado
+  if (festejo) irAlResultado();
   history.replaceState(null, "", `#/${h.id}?${new URLSearchParams(
     Object.fromEntries(Object.entries(valores).filter(([, v]) => v !== "")))}`);
 }
