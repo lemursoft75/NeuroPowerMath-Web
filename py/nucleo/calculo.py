@@ -7,6 +7,8 @@ import sympy as sp
 from sympy.calculus.util import continuous_domain
 from sympy.integrals.manualintegrate import integral_steps
 
+from .trig import integral_trigonometrica
+
 # ---------------------------------------------------------------------------
 # Polinomios: pasos término por término
 # ---------------------------------------------------------------------------
@@ -173,6 +175,8 @@ def sustitucion_simple(f, var):
 
 def tecnicas_integracion(f, var):
     """Lista de técnicas usadas para integrar ``f`` (en español, sin duplicados)."""
+    if integral_trigonometrica(f, var) is not None:
+        return ["Identidades trigonométricas", "Fórmulas inmediatas"]
     if sustitucion_simple(f, var) is not None:
         return ["Sustitución (cambio de variable u)"]
     tecnicas = []
@@ -198,7 +202,8 @@ def tecnicas_integracion(f, var):
             reglas = []
     for r in reglas:
         nombre = _NOMBRES_TECNICAS.get(r)
-        if nombre and nombre not in tecnicas:
+        # «No sé» de manualintegrate no significa que no haya primitiva: SymPy la halló por otro camino
+        if nombre and nombre not in tecnicas and r != "DontKnowRule":
             tecnicas.append(nombre)
     # Si se usaron técnicas "fuertes", la regla de la potencia es solo auxiliar.
     if len(tecnicas) > 1 and "Regla de la potencia" in tecnicas:
@@ -372,6 +377,12 @@ def integral_indefinida(f, var):
                 v = verificar_antiderivada(G, f, var)
                 if v:
                     F, verificacion = G, v
+    # Integrales trigonométricas: forma de libro (sec, csc, cot), si se verifica
+    trig = integral_trigonometrica(f, var)
+    if trig is not None:
+        v = verificar_antiderivada(trig["primitiva"], f, var)
+        if v:
+            F, verificacion, elemental = trig["primitiva"], v, True
     return {
         "primitiva": F,
         "primitiva_mostrar": logs_con_valor_absoluto(F, f, var) if elemental else F,

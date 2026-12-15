@@ -49,7 +49,7 @@ def test_derivada_y_parcial():
     assert ok("derivar", expr="x^2 y + y^3", variable="y")["resultado_latex"] == "x^{2} + 3 y^{2}"
     r = ejecutar("derivar", expr="x^2 y")
     assert not r["ok"] and "Variable" in r["error"]
-    assert ok("derivar", expr="sin(x)", orden="2")["resultado_latex"] == r"- \sin{\left(x \right)}"
+    assert ok("derivar", expr="sin(x)", orden="2")["resultado_latex"] == r"- \operatorname{sen}{\left(x \right)}"
 
 
 def test_integral_verificada():

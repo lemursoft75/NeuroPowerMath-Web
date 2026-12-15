@@ -1,21 +1,28 @@
 """Explicación legible de cómo se resolvió una derivada o una integral."""
 
 import dataclasses
+import re
 
 import sympy as sp
 from sympy.integrals.manualintegrate import integral_steps
 
 
+def _en_espanol(latex):
+    """Notación de los libros en español: sen y arcsen en lugar de sin y arcsin."""
+    latex = latex.replace(r"\arcsin", r"\operatorname{arcsen}")
+    return re.sub(r"\\sin(?![a-zA-Z])", r"\\operatorname{sen}", latex)
+
+
 def L(expr):
-    """LaTeX con notación de libro (ln en lugar de log)."""
-    return sp.latex(expr, ln_notation=True, inv_trig_style="full")
+    """LaTeX con notación de libro (ln en lugar de log, sen en lugar de sin)."""
+    return _en_espanol(sp.latex(expr, ln_notation=True, inv_trig_style="full"))
 
 
 def L_primitiva(expr):
     """Como L, pero una fracción con numerador largo se escribe como coeficiente:
     (1/20)(√5 − 1) ln(…) en lugar de una sola fracción enorme. Así la fórmula se
     puede partir en varias líneas (en pantalla y al imprimir)."""
-    return sp.latex(expr, ln_notation=True, inv_trig_style="full", long_frac_ratio=3)
+    return _en_espanol(sp.latex(expr, ln_notation=True, inv_trig_style="full", long_frac_ratio=3))
 
 
 # ---------------------------------------------------------------------------
@@ -132,6 +139,11 @@ def _recorrer(regla, var, pasos, profundidad=0):
 def pasos_integral(f, var):
     """Lista de pasos ``{"texto", "latex"}`` que explican la integración."""
     from .calculo import U as U_SUST, _LIMITE_OPS_PASOS, logs_con_valor_absoluto, sustitucion_simple
+    from .trig import integral_trigonometrica
+
+    trig = integral_trigonometrica(f, var)
+    if trig is not None:
+        return [{"texto": t, "latex": l} for t, l in trig["pasos"]]
 
     sust = sustitucion_simple(f, var)
     if sust is not None:

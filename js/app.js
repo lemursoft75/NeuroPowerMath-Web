@@ -1,9 +1,9 @@
 // Interfaz de Neuro Power Math.
-import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.4";
-import { Motor } from "./motor.js?v=1.5.4";
-import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.4";
-import { iniciarMusica } from "./musica.js?v=1.5.4";
-import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.4";
+import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.6.0";
+import { Motor } from "./motor.js?v=1.6.0";
+import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.6.0";
+import { iniciarMusica } from "./musica.js?v=1.6.0";
+import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.6.0";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {

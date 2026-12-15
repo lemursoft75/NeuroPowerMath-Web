@@ -1,4 +1,5 @@
 """Hallazgos críticos #1 a #4: pasos, sustitución, impropias y comparación."""
+import pytest
 import sympy as sp
 
 from nucleo.calculo import (
@@ -146,3 +147,33 @@ def test_presentacion_junta_logaritmos_repetidos():
     F = r["primitiva_mostrar"]
     argumentos = [l.args[0] for l in F.atoms(sp.log)]
     assert len(argumentos) == len(set(argumentos)) == 3
+
+
+# Ejemplos de Leithold, sección 4.1: resultado y pasos como en el libro
+@pytest.mark.parametrize("texto, esperado", [
+    ("(2cot(x) - 3sen(x)^2)/sen(x)", 3 * sp.cos(x) - 2 * sp.csc(x)),
+    ("tan(x)^2 + cot(x)^2 + 4", sp.tan(x) - sp.cot(x) + 2 * x),
+    ("3sec(x)tan(x) - 5csc(x)^2", 3 * sp.sec(x) + 5 * sp.cot(x)),
+])
+def test_integrales_trigonometricas_como_en_el_libro(texto, esperado):
+    from nucleo.parser import parsear
+    from nucleo.pasos import pasos_integral
+    f = parsear(texto)
+    r = integral_indefinida(f, x)
+    assert r["primitiva"] == esperado          # misma forma (csc, sec, cot), no solo equivalente
+    assert r["verificacion"] == SIMBOLICA
+    assert r["tecnicas"] == ["Identidades trigonométricas", "Fórmulas inmediatas"]
+    pasos = pasos_integral(f, x)
+    assert any("Fórmula inmediata" in p["texto"] or "identidad" in p["texto"] for p in pasos)
+    assert pasos[-1]["texto"] == "Resultado:"
+
+
+def test_tecnica_no_dice_sin_metodo_si_hay_primitiva():
+    r = integral_indefinida(sp.exp(x) * sp.sin(x) + sp.cot(x) / sp.sin(x), x)
+    assert "Sin método elemental conocido" not in r["tecnicas"]
+
+
+def test_latex_en_espanol():
+    from nucleo.pasos import L
+    assert L(sp.sin(x) + sp.asin(x) + sp.sinh(x)) == (
+        r"\operatorname{sen}{\left(x \right)} + \sinh{\left(x \right)} + \operatorname{arcsen}{\left(x \right)}")
