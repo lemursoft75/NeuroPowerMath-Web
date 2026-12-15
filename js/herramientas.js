@@ -22,7 +22,7 @@ export const HERRAMIENTAS = [
     campos: [{ id: "expr", etiqueta: "Operación", tipo: "expr", placeholder: "2 + 3 × 4" }],
     ejemplos: [
       { expr: "2 + 3 × 4" }, { expr: "(15 − 3) ÷ 4" }, { expr: "1/3 + 1/6" }, { expr: "√2 × √8" },
-      { expr: "15% × 200" }, { expr: "2^10" }, { expr: "sen(30°)" }, { expr: "5!" },
+      { expr: "15% × 200" }, { expr: "2^10" }, { expr: "sen(30°)" }, { expr: "sec(60°) + cot(45°)" }, { expr: "5!" },
     ],
   },
   {
@@ -196,7 +196,9 @@ export const HERRAMIENTAS = [
 export const TECLADO = [
   ["+", " + "], ["−", " − "], ["×", " × "], ["÷", " ÷ "], ["(", "("], [")", ")"],
   ["x²", "^2"], ["xⁿ", "^()", -1], ["√", "√()", -1], ["π", "π"], ["e", "e"],
-  ["sen", "sen()", -1], ["cos", "cos()", -1], ["tan", "tan()", -1], ["ln", "ln()", -1],
+  ["sen", "sen()", -1], ["cos", "cos()", -1], ["tan", "tan()", -1],
+  ["sec", "sec()", -1], ["csc", "csc()", -1], ["cot", "cot()", -1],
+  ["sen⁻¹", "arcsen()", -1], ["cos⁻¹", "arccos()", -1], ["tan⁻¹", "arctan()", -1], ["ln", "ln()", -1],
   ["|x|", "||", -1], ["=", " = "], ["∞", "oo"], ["y′", "y'"],
 ];
 
@@ -209,5 +211,7 @@ export const TECLADO_CALCULADORA = [
   ["1", "1", 0, "digito"], ["2", "2", 0, "digito"], ["3", "3", 0, "digito"], ["xʸ", "^()", -1], ["+", " + ", 0, "operador"],
   ["0", "0", 0, "digito"], [".", ".", 0, "digito"], ["%", "%"], ["π", "π"], ["=", { accion: "calcular" }, 0, "igual"],
   ["sen", "sen()", -1], ["cos", "cos()", -1], ["tan", "tan()", -1], ["°", "°"], ["∛", "∛()", -1],
+  ["sec", "sec()", -1], ["csc", "csc()", -1], ["cot", "cot()", -1], ["ⁿ√", "root(, )", -3], ["|x|", "||", -1],
+  ["sen⁻¹", "arcsen()", -1], ["cos⁻¹", "arccos()", -1], ["tan⁻¹", "arctan()", -1], ["e", "e"], ["x³", "^3"],
   ["ln", "ln()", -1], ["log", "log10()", -1], ["eˣ", "e^()", -1], ["n!", "!"], ["1/x", "1/()", -1],
 ];

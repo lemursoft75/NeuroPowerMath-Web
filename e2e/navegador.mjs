@@ -360,6 +360,16 @@ await prueba("calculadora numérica con su teclado", async () => {
   await tecla("=");
   await pagina.locator("#resultado .resultado").first().waitFor({ timeout: 30000 });
   espera((await pagina.locator("#resultado").innerText()).includes("0.33333"), "1 ÷ 3 debe mostrar el decimal");
+  // Secante con ángulo en grados: sec(60°) = 2
+  await tecla("C");
+  for (const t of ["sec", "6", "0", "°"]) await tecla(t);
+  espera((await pagina.inputValue("#campo-expr")) === "sec(60°)", `sec no escribe bien: «${await pagina.inputValue("#campo-expr")}»`);
+  await tecla("=");
+  await pagina.locator("#resultado .resultado").first().waitFor({ timeout: 30000 });
+  espera((await pagina.locator("#resultado .katex").first().innerText()).includes("2"), "sec(60°) debe dar 2");
+  for (const t of ["csc", "cot", "sen⁻¹", "cos⁻¹", "tan⁻¹", "ⁿ√"]) {
+    espera(await pagina.locator(".teclado-calculadora button", { hasText: t }).count(), `falta la tecla ${t}`);
+  }
 });
 
 await prueba("la calculadora no adelanta el resultado antes de Calcular", async () => {

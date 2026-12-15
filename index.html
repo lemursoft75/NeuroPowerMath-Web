@@ -10,16 +10,16 @@
   <!-- Todo lo necesario para mostrar la página se sirve desde este mismo sitio:
        si una CDN externa va lenta (p. ej. con datos móviles) la página no se queda en blanco. -->
   <style>html { background: #06050d; color: #e8f0ff; } html[data-tema="claro"] { background: #eceffa; color: #0f1030; }</style>
-  <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1.5.3">
-  <script defer src="vendor/katex/katex.min.js?v=1.5.3"></script>
-  <link rel="stylesheet" href="css/estilos.css?v=1.5.3">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1.5.4">
+  <script defer src="vendor/katex/katex.min.js?v=1.5.4"></script>
+  <link rel="stylesheet" href="css/estilos.css?v=1.5.4">
   <script>
     // Tema guardado (antes de pintar para evitar parpadeo)
     const tema = localStorage.getItem("npm-tema");
     if (tema) document.documentElement.dataset.tema = tema;
   </script>
-  <script defer src="js/intro.js?v=1.5.3"></script>
-  <script type="module" src="js/app.js?v=1.5.3"></script>
+  <script defer src="js/intro.js?v=1.5.4"></script>
+  <script type="module" src="js/app.js?v=1.5.4"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -68,7 +68,9 @@
           <tr><td>Multiplicación</td><td><code>2x(x+1)</code>, <code>x*y</code></td><td data-tex="2x(x+1),\ xy"></td></tr>
           <tr><td>Fracciones</td><td><code>(x+1)/(x-2)</code></td><td data-tex="\frac{x+1}{x-2}"></td></tr>
           <tr><td>Raíces</td><td><code>sqrt(x)</code>, <code>√x</code>, <code>cbrt(x)</code>, <code>root(x, 5)</code></td><td data-tex="\sqrt{x},\ \sqrt[3]{x},\ \sqrt[5]{x}"></td></tr>
-          <tr><td>Trigonométricas</td><td><code>sen(x)</code> o <code>sin(x)</code>, <code>cos</code>, <code>tan</code>, <code>sec</code>, <code>arctan</code></td><td data-tex="\sin x,\ \arctan x"></td></tr>
+          <tr><td>Trigonométricas</td><td><code>sen(x)</code> o <code>sin(x)</code>, <code>cos</code>, <code>tan</code>, <code>sec</code>, <code>csc</code>, <code>cot</code></td><td data-tex="\sin x,\ \sec x,\ \csc x,\ \cot x"></td></tr>
+          <tr><td>Trigonométricas inversas</td><td><code>arcsen(x)</code>, <code>arccos(x)</code>, <code>arctan(x)</code></td><td data-tex="\arcsin x,\ \arccos x,\ \arctan x"></td></tr>
+          <tr><td>Raíz n-ésima</td><td><code>root(27, 3)</code></td><td data-tex="\sqrt[3]{27}"></td></tr>
           <tr><td>Logaritmo natural</td><td><code>ln(x)</code> o <code>log(x)</code></td><td data-tex="\ln x"></td></tr>
           <tr><td>Logaritmo base 10</td><td><code>log10(x)</code></td><td data-tex="\log_{10} x"></td></tr>
           <tr><td>Exponencial, π, i</td><td><code>e^x</code>, <code>pi</code> o <code>π</code>, <code>i</code></td><td data-tex="e^x,\ \pi,\ i"></td></tr>
