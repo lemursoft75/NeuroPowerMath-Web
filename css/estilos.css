@@ -208,7 +208,8 @@ button.primario { background: var(--acento); border-color: var(--acento); color:
 #notificacion { position: fixed; bottom: 1.5rem; left: 50%; transform: translate(-50%, 150%);
   background: var(--texto); color: var(--fondo); padding: 0.6rem 1.1rem; border-radius: 999px;
   font-size: 0.9rem; transition: transform 0.25s ease, opacity 0.25s ease; z-index: 50; pointer-events: none;
-  opacity: 0; visibility: hidden; }
+  opacity: 0; visibility: hidden; max-width: calc(100vw - 2rem); text-align: center; line-height: 1.4;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
 #notificacion.visible { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
 /* Móvil ------------------------------------------------------------------- */

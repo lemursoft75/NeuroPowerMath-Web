@@ -1,9 +1,9 @@
 // Interfaz de Neuro Power Math.
-import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.2";
-import { Motor } from "./motor.js?v=1.5.2";
-import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.2";
-import { iniciarMusica } from "./musica.js?v=1.5.2";
-import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.2";
+import { GRUPOS, HERRAMIENTAS, TECLADO, TECLADO_CALCULADORA } from "./herramientas.js?v=1.5.3";
+import { Motor } from "./motor.js?v=1.5.3";
+import { dibujar, limpiar as limpiarGrafica, repintarGraficas } from "./graficas.js?v=1.5.3";
+import { iniciarMusica } from "./musica.js?v=1.5.3";
+import { festejar, ocultarFestejo, salir } from "./extras.js?v=1.5.3";
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const crear = (etiqueta, atributos = {}, ...hijos) => {
@@ -345,12 +345,12 @@ async function copiar(texto, mensaje) {
   }
 }
 
-function aviso(texto) {
+function aviso(texto, ms = 2200) {
   const t = $("#notificacion");
   t.textContent = texto;
   t.classList.add("visible");
   clearTimeout(aviso.t);
-  aviso.t = setTimeout(() => t.classList.remove("visible"), 2200);
+  aviso.t = setTimeout(() => t.classList.remove("visible"), ms);
 }
 
 // ---------------------------------------------------------------------------
@@ -537,11 +537,26 @@ function mostrarAyuda() {
 // ---------------------------------------------------------------------------
 
 // Impresión: las gráficas se repintan en blanco y negro legible antes de imprimir
+// window.print() se llama en el mismo instante del toque: Safari en iPhone bloquea en silencio la
+// impresión si antes hay una espera (await). Plotly repinta la gráfica de forma inmediata.
 let imprimiendo = false;
-async function imprimir() {
+function imprimir() {
   imprimiendo = true;
-  await repintarGraficas(true);
-  window.print();
+  let abrio = false;
+  const marcar = () => { abrio = true; };
+  window.addEventListener("beforeprint", marcar, { once: true });
+  repintarGraficas(true);
+  try { window.print(); } catch { /* algunos navegadores integrados no permiten imprimir */ }
+  // Si el navegador no abrió la ventana de impresión, se explica cómo hacerlo a mano
+  setTimeout(() => {
+    window.removeEventListener("beforeprint", marcar);
+    if (abrio) return;
+    imprimiendo = false;
+    repintarGraficas(false);
+    aviso(/iPhone|iPad|iPod/.test(navigator.userAgent)
+      ? "Si no se abrió la impresión: toca Compartir (⬆) → Imprimir. Para guardar PDF, en esa pantalla toca Compartir otra vez → Guardar en Archivos."
+      : "Tu navegador no abrió la impresión: usa Ctrl+P (⌘P en Mac) y elige «Guardar como PDF».", 9000);
+  }, 1500);
 }
 window.addEventListener("beforeprint", () => { if (!imprimiendo) repintarGraficas(true); });
 window.addEventListener("afterprint", () => { imprimiendo = false; repintarGraficas(false); });

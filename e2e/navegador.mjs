@@ -397,6 +397,29 @@ await prueba("al calcular, la pantalla baja hasta el resultado sin taparlo con J
   await ctx.close();
 });
 
+await prueba("Imprimir / PDF abre la impresión en el mismo toque (requisito de Safari en iPhone)", async () => {
+  await pagina.goto(`${BASE}#/graficar`);
+  await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
+  await pagina.fill("#campo-expr", "sen(x)");
+  await pagina.click("#boton-calcular");
+  await pagina.locator("#resultado .grafica .main-svg").first().waitFor({ timeout: 30000 });
+  await pagina.evaluate(() => {
+    // Safari solo permite imprimir durante el toque: window.event es el clic mientras se atiende
+    // y deja de serlo después de cualquier espera (await)
+    window.print = () => {
+      window.__impresion = { enClic: window.event?.type === "click",
+        fondo: document.querySelector("#resultado .grafica .main-svg").style.background };
+      window.dispatchEvent(new Event("beforeprint"));
+    };
+  });
+  await pagina.click("#resultado button:has-text('Imprimir')");
+  const r = await pagina.evaluate(() => window.__impresion);
+  espera(r, "no se llamó a window.print()");
+  espera(r.enClic, "window.print() se llamó después de una espera: Safari en iPhone lo bloquea");
+  espera(r.fondo === "rgb(255, 255, 255)", `la gráfica no se repintó para imprimir (${r.fondo})`);
+  await pagina.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+});
+
 await prueba("los ejemplos de Graficar funciones no marcan error", async () => {
   await pagina.goto(`${BASE}#/graficar`);
   await pagina.locator("#boton-calcular:not([disabled])").waitFor({ timeout: 15000 });
